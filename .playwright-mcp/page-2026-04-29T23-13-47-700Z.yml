@@ -1,0 +1,295 @@
+- generic [active] [ref=e1]:
+  - banner:
+    - generic [ref=e3]:
+      - link:
+        - /url: https://heyblink.com/
+  - generic [ref=e10]:
+    - generic [ref=e11]:
+      - img "אפליקציית בלינק להשקעות" [ref=e12]
+      - generic [ref=e13]:
+        - heading "השקעות זה לכולם. כן, גם לך." [level=1] [ref=e14]
+        - paragraph [ref=e15]: מורידים את אפליקציית ההשקעות בלינק ומתחילים להשקיע במניות תוך מספר דקות, בלי עמלות מסחר, בלי מינימום הפקדה ובכל סכום.
+        - link "להורדת האפליקציה" [ref=e16] [cursor=pointer]:
+          - /url: https://heyblink.onelink.me/Ufyv/tq2kfz8k
+    - link "חדש! בלינקידס תוכנית השקעה לילדים" [ref=e17] [cursor=pointer]:
+      - /url: https://heyblink.com/blinkids/
+      - generic [ref=e18]: חדש! בלינקידס
+      - generic [ref=e19]: תוכנית השקעה לילדים
+    - generic [ref=e22]:
+      - heading "ככה פתחנו את השוק לכולם" [level=2] [ref=e23]
+      - generic [ref=e24]:
+        - generic [ref=e25]:
+          - heading "ביטלנו מינימום הפקדה" [level=3] [ref=e27]
+          - paragraph [ref=e28]: כדי שתוכלו להיכנס לשוק ההון גם בלי הון. שימו $1, ותוכלו להתחיל להרגיש ולהבין את העולם הזה של שוק ההון ולצמוח בקצב שלכם.
+        - generic [ref=e29]:
+          - heading "לראשונה בישראל הפקדה מיידית מכרטיס אשראי" [level=3] [ref=e31]
+          - paragraph [ref=e32]: כדי שתוכלו להפקיד כסף לחשבון מעכשיו לעכשיו, בלי לפספס הזדמנויות השקעה בכל שעה ויום בשבוע.
+        - generic [ref=e33]:
+          - heading "הורדנו עמלות מסחר" [level=3] [ref=e35]
+          - paragraph [ref=e36]: כדי שפשוט תתחילו להשקיע, מכל סכום שנוח לכם, ללמוד ולחקור את שוק ההון בלי לשלם על זה הון.
+        - generic [ref=e37]:
+          - heading "לקנות את המניות היקרות ביותר ב-$1" [level=3] [ref=e39]
+          - paragraph [ref=e40]: כדי שתוכלו להשקיע כפי יכולתכם, גם בהשקעות קטנות או בחלק היחסי של המניה, וליהנות מהביצועים של החברות הגדולות.
+    - heading "בנינו אפליקציה שתכניס אתכם לשוק ההון בקלות" [level=2] [ref=e41]
+    - generic [ref=e48]:
+      - heading "להשקיע במניות היקרות בעולם, בכל סכום!" [level=3] [ref=e49]
+      - paragraph [ref=e50]: לקנות מניה של אפל ב-$1? מניה של טסלה ב-$7? מדד S&P500 ב-$12? יש חיה כזו. מהיום לא חייבים לקנות את כל המניה, בדיוק בשביל זה הקמנו את בלינק, אפליקציה להשקעות קטנות וגדולות, שמאפשרת לכם להשקיע בחלק היחסי של המניות וליהנות מהשקעות בחברות הגדולות בעולם החל מ-$1 בלבד.
+      - link "רוצה להתחיל" [ref=e51] [cursor=pointer]:
+        - /url: https://heyblink.onelink.me/Ufyv/tq2kfz8k
+    - generic [ref=e58]:
+      - 'heading "תוכנית השקעה קבועה: להשקיע בלי להשקיע" [level=3] [ref=e59]'
+      - paragraph [ref=e60]: "להשקיע בשוק ההון זה חשוב, להשקיע בשוק ההון באופן קבוע זה חכם. הכירו את תוכנית ההשקעה הקבועה שלנו: הדרך החכמה והפשוטה להשקיע סכום קבוע בכל חודש או שבוע ישירות מכרטיס האשראי, בלי להשקיע זמן ובלי תזכורות. אתם מחליטים, אנחנו דואגים לזה אוטומטית בשבילכם."
+      - link "רוצה להתחיל" [ref=e61] [cursor=pointer]:
+        - /url: https://heyblink.onelink.me/Ufyv/tq2kfz8k
+    - generic [ref=e68]:
+      - heading "לראות את כל ההשקעות במקום אחד" [level=3] [ref=e69]
+      - paragraph [ref=e70]: מהיום לראות ולהבין את כל ההשקעות במקום אחד - זה ממש פשוט. בנוסף, כתבנו המון תוכן ומאמרים קצרים ופשוטים להבנה כדי שגם אם יש משהו שלא סגור לכם, תוכלו ללמוד אותו כאן איתנו. כל העקרונות החשובים, המונחים שאתם אולי לא מכירים, הכול מחכה לכם בגובה העיניים אצלנו בבלינק.
+      - link "רוצה להתחיל" [ref=e71] [cursor=pointer]:
+        - /url: https://heyblink.onelink.me/Ufyv/tq2kfz8k
+    - generic [ref=e78]:
+      - heading "להשקיע במה שחשוב לכם" [level=3] [ref=e79]
+      - paragraph [ref=e80]: חברות ששוקדות על תרופה לסרטן? תאגידים ירוקים? או אולי חברות סטארט-אפ בתחום הבינה המלאכותית? גלו את קטגוריות ההשקעה בחנות האפליקציה והתחילו להשקיע במה שבאמת חשוב לכם ומעניין אתכם.
+      - link "רוצה להתחיל" [ref=e81] [cursor=pointer]:
+        - /url: https://heyblink.onelink.me/Ufyv/tq2kfz8k
+    - img "blinkids" [ref=e86]
+    - generic [ref=e88]:
+      - generic [ref=e91]:
+        - heading "בלינק הנה בעלת רישיון חבר בורסה" [level=3] [ref=e92]
+        - paragraph [ref=e93]:
+          - text: בלינק הנה בעלת רשיון חבר בורסה - בבורסה לניירות ערך בתל אביב, ופועלת תחת פיקוח רשות ניירות ערך והבורסה לניירות ערך בתל אביב.
+          - link "לאתר הבורסה" [ref=e94] [cursor=pointer]:
+            - /url: https://market.tase.co.il/he/about_tase/tase_members/tase_members_list
+      - generic [ref=e97]:
+        - heading "מערכות אבטחת המידע שלנו עומדות בתקנים המחמירים ביותר" [level=3] [ref=e98]
+        - paragraph [ref=e99]: בנינו מערכת שעומדת בתקני אבטחת המידע המחמירים והמתקדמים ביותר בעולם.
+      - generic [ref=e102]:
+        - heading "המידע שלך נשאר שלך" [level=3] [ref=e103]
+        - paragraph [ref=e104]: אנחנו לא מוכרים או סוחרים במידע האישי שסיפקת לנו על עצמך לאף גורם שלישי.
+    - heading "כתבו עלינו" [level=2] [ref=e107]:
+      - generic [ref=e109]: כתבו עלינו
+    - generic [ref=e111]:
+      - heading "כמה שניות על שוק ההון" [level=2] [ref=e113]:
+        - generic [ref=e115]: כמה שניות על שוק ההון
+      - generic [ref=e116]:
+        - iframe [ref=e119] [cursor=pointer]:
+          - generic [ref=f1e4]:
+            - generic:
+              - generic:
+                - img
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - img
+              - generic:
+                - img
+                - generic: Playing in picture-in-picture
+            - generic:
+              - link "Link to video owner's profile" [ref=f1e12] [cursor=pointer]:
+                - /url: https://vimeo.com/user204214016?fl=pl&fe=po
+                - img "Link to video owner's profile" [ref=f1e13]
+              - generic [ref=f1e14]:
+                - generic [ref=f1e15]:
+                  - link "שברי מניות" [ref=f1e16] [cursor=pointer]:
+                    - /url: https://vimeo.com/846171763?fl=pl&fe=ti
+                  - generic [ref=f1e17]: שברי מניות
+                - link "Blink" [ref=f1e18] [cursor=pointer]:
+                  - /url: https://vimeo.com/user204214016?fl=pl&fe=by
+                  - generic [ref=f1e19]: Blink
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: More options
+                    - button "More options" [ref=f1e20] [cursor=pointer]:
+                      - img
+              - generic:
+                - button "Play" [ref=f1e22] [cursor=pointer]:
+                  - img [ref=f1e23]
+                  - generic:
+                    - generic: Play
+                - generic [ref=f1e26]:
+                  - generic [ref=f1e27]:
+                    - slider "Progress Bar" [ref=f1e28] [cursor=pointer]
+                    - generic:
+                      - generic:
+                        - generic: 00:00
+                    - generic [ref=f1e33]: 00:42
+                  - generic [ref=f1e34]:
+                    - generic [ref=f1e35]:
+                      - button:
+                        - img
+                      - slider
+                    - button:
+                      - img
+                      - generic: CC/subtitles
+                    - button:
+                      - img
+                      - generic: Settings
+                    - button:
+                      - img
+                      - generic: Transcript
+                    - button:
+                      - img
+                      - generic: Picture-in-Picture
+                    - button:
+                      - img
+                      - generic: Fullscreen
+                    - button "Show controls" [ref=f1e36] [cursor=pointer]:
+                      - img [ref=f1e37]
+                      - generic:
+                        - generic: Show controls
+                    - link "Watch on Vimeo" [ref=f1e39] [cursor=pointer]:
+                      - /url: https://vimeo.com/846171763?fl=pl&fe=vl
+                      - img [ref=f1e40]
+        - iframe [ref=e123] [cursor=pointer]:
+          - generic [ref=f2e4]:
+            - generic:
+              - generic:
+                - img
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - img
+              - generic:
+                - img
+                - generic: Playing in picture-in-picture
+            - generic:
+              - link "Link to video owner's profile" [ref=f2e12] [cursor=pointer]:
+                - /url: https://vimeo.com/user204214016?fl=pl&fe=po
+                - img "Link to video owner's profile" [ref=f2e13]
+              - generic [ref=f2e14]:
+                - generic [ref=f2e15]:
+                  - link "דניאל מורס" [ref=f2e16] [cursor=pointer]:
+                    - /url: https://vimeo.com/846173313?fl=pl&fe=ti
+                  - generic [ref=f2e17]: דניאל מורס
+                - link "Blink" [ref=f2e18] [cursor=pointer]:
+                  - /url: https://vimeo.com/user204214016?fl=pl&fe=by
+                  - generic [ref=f2e19]: Blink
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: More options
+                    - button "More options" [ref=f2e20] [cursor=pointer]:
+                      - img
+              - generic:
+                - button "Play" [ref=f2e22] [cursor=pointer]:
+                  - img [ref=f2e23]
+                  - generic:
+                    - generic: Play
+                - generic [ref=f2e26]:
+                  - generic [ref=f2e27]:
+                    - slider "Progress Bar" [ref=f2e28] [cursor=pointer]
+                    - generic:
+                      - generic:
+                        - generic: 00:00
+                    - generic [ref=f2e33]: 01:36
+                  - generic [ref=f2e34]:
+                    - generic [ref=f2e35]:
+                      - button:
+                        - img
+                      - slider
+                    - button:
+                      - img
+                      - generic: CC/subtitles
+                    - button:
+                      - img
+                      - generic: Settings
+                    - button:
+                      - img
+                      - generic: Transcript
+                    - button:
+                      - img
+                      - generic: Picture-in-Picture
+                    - button:
+                      - img
+                      - generic: Fullscreen
+                    - button "Show controls" [ref=f2e36] [cursor=pointer]:
+                      - img [ref=f2e37]
+                      - generic:
+                        - generic: Show controls
+                    - link "Watch on Vimeo" [ref=f2e39] [cursor=pointer]:
+                      - /url: https://vimeo.com/846173313?fl=pl&fe=vl
+                      - img [ref=f2e40]
+        - iframe [ref=e127] [cursor=pointer]:
+          - generic [ref=f3e4]:
+            - generic:
+              - generic:
+                - img
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - img
+              - generic:
+                - img
+                - generic: Playing in picture-in-picture
+            - generic:
+              - link "Link to video owner's profile" [ref=f3e12] [cursor=pointer]:
+                - /url: https://vimeo.com/user204214016?fl=pl&fe=po
+                - img "Link to video owner's profile" [ref=f3e13]
+              - generic [ref=f3e14]:
+                - generic [ref=f3e15]:
+                  - link "Dori" [ref=f3e16] [cursor=pointer]:
+                    - /url: https://vimeo.com/857439667?fl=pl&fe=ti
+                  - generic [ref=f3e17]: Dori
+                - link "Blink" [ref=f3e18] [cursor=pointer]:
+                  - /url: https://vimeo.com/user204214016?fl=pl&fe=by
+                  - generic [ref=f3e19]: Blink
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: More options
+                    - button "More options" [ref=f3e20] [cursor=pointer]:
+                      - img
+              - generic:
+                - button "Play" [ref=f3e22] [cursor=pointer]:
+                  - img [ref=f3e23]
+                  - generic:
+                    - generic: Play
+                - generic [ref=f3e26]:
+                  - generic [ref=f3e27]:
+                    - slider "Progress Bar" [ref=f3e28] [cursor=pointer]
+                    - generic:
+                      - generic:
+                        - generic: 00:00
+                    - generic [ref=f3e33]: 00:49
+                  - generic [ref=f3e34]:
+                    - generic [ref=f3e35]:
+                      - button:
+                        - img
+                      - slider
+                    - button:
+                      - img
+                      - generic: Settings
+                    - button:
+                      - img
+                      - generic: Picture-in-Picture
+                    - button:
+                      - img
+                      - generic: Fullscreen
+                    - button "Show controls" [ref=f3e36] [cursor=pointer]:
+                      - img [ref=f3e37]
+                      - generic:
+                        - generic: Show controls
+                    - link "Watch on Vimeo" [ref=f3e39] [cursor=pointer]:
+                      - /url: https://vimeo.com/857439667?fl=pl&fe=vl
+                      - img [ref=f3e40]
+    - heading "שאלות ותשובות" [level=2] [ref=e131]:
+      - generic [ref=e133]: שאלות ותשובות
+  - contentinfo [ref=e141]:
+    - paragraph [ref=e143]:
+      - generic [ref=e144]: © Copyright 2023 Blink Inc.
+      - link "Terms and Conditions" [ref=e145] [cursor=pointer]:
+        - /url: https://heyblink.com/terms/
+      - link "Privacy Policy" [ref=e146] [cursor=pointer]:
+        - /url: https://heyblink.com/privacy/
+      - link "Disclaimer" [ref=e147] [cursor=pointer]:
+        - /url: https://heyblink.com/disclaimer/
+      - generic [ref=e148]:
+        - text: Design by
+        - link "DVIVO" [ref=e149] [cursor=pointer]:
+          - /url: https://dvivodesign.com/
