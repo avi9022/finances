@@ -1,5 +1,6 @@
 import { chromium, type Frame, type Page } from 'playwright';
 import { requireEnv } from '../env.js';
+import { waitForOtp } from '../lib/otp.js';
 import type { Scraper } from './types.js';
 
 const LOGIN_URL = 'https://my.migdal.co.il/mymigdal/process/login';
@@ -49,11 +50,36 @@ export const migdalScraper: Scraper = {
         undefined,
         { timeout: 10_000 },
       );
+      // Capture cutoff BEFORE the click — the SMS will arrive after.
+      const otpStartedAt = new Date();
       await loginFrame.locator('button', { hasText: 'המשך' }).click();
 
-      // User enters OTP interactively — wait up to 3 minutes for redirect
-      console.log('Waiting for OTP — enter the code sent to your phone...');
-      await page.waitForURL('**/mymigdal/lobby/**', { timeout: OTP_TIMEOUT_MS });
+      // OTP arrives via SMS forwarder → webhook → Postgres. Poll for it.
+      console.log('Waiting for OTP from SMS forwarder...');
+      const otp = await waitForOtp({
+        senderPattern: /Migdal/i,
+        bodyPattern: /\b(\d{4,8})\b/,
+        since: otpStartedAt,
+        timeoutMs: OTP_TIMEOUT_MS,
+      });
+      console.log('Got OTP, filling form');
+
+      // OTP form has 6 single-digit <input>s; first has id="otp", others auto-advance.
+      // pressSequentially on the first input lets Angular's per-keystroke focus shift do the work.
+      const otpFrame = await findFrameWith(page, 'input#otp');
+      const firstOtp = otpFrame.locator('input#otp');
+      await firstOtp.waitFor({ state: 'visible', timeout: 15_000 });
+      await firstOtp.click();
+      await firstOtp.pressSequentially(otp, { delay: 50 });
+
+      // Submit. The form may auto-submit on the 6th digit; the explicit click is a safety net.
+      try {
+        await otpFrame.locator('button[type="submit"]').click({ timeout: 3_000 });
+      } catch {
+        // Form auto-submitted on the last digit — fine.
+      }
+
+      await page.waitForURL('**/mymigdal/lobby/**', { timeout: 30_000 });
 
       // Navigate to pension savings
       const lobbyFrame = await findFrameWith(page, 'text=חסכון פנסיוני');
