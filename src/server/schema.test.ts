@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSmsRequest, ALLOWED_SENDERS } from './schema.js';
+import { parseSmsRequest, ALLOWED_SENDER_PREFIXES } from './schema.js';
 
 describe('parseSmsRequest', () => {
   it('accepts a well-formed payload', () => {
@@ -11,6 +11,24 @@ describe('parseSmsRequest', () => {
     if (!result.ok) return;
     expect(result.value.sender).toBe('Migdal');
     expect(result.value.body).toContain('123456');
+  });
+
+  it('accepts senders with suffix variants like BTB-Israel', () => {
+    const result = parseSmsRequest({
+      sender: 'BTB-Israel',
+      body: 'code 999999',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.sender).toBe('BTB-Israel');
+  });
+
+  it('matches sender prefix case-insensitively', () => {
+    const result = parseSmsRequest({
+      sender: 'migdal-mivtachim',
+      body: 'code 999999',
+    });
+    expect(result.ok).toBe(true);
   });
 
   it('ignores extra fields the forwarder may send', () => {
@@ -55,11 +73,11 @@ describe('parseSmsRequest', () => {
   });
 
   it('exposes the sender allowlist', () => {
-    expect(ALLOWED_SENDERS).toContain('Hapoalim');
-    expect(ALLOWED_SENDERS).toContain('Leumi');
-    expect(ALLOWED_SENDERS).toContain('Migdal');
-    expect(ALLOWED_SENDERS).toContain('Menora');
-    expect(ALLOWED_SENDERS).toContain('Meitav');
-    expect(ALLOWED_SENDERS).toContain('BTB');
+    expect(ALLOWED_SENDER_PREFIXES).toContain('Hapoalim');
+    expect(ALLOWED_SENDER_PREFIXES).toContain('Leumi');
+    expect(ALLOWED_SENDER_PREFIXES).toContain('Migdal');
+    expect(ALLOWED_SENDER_PREFIXES).toContain('Menora');
+    expect(ALLOWED_SENDER_PREFIXES).toContain('Meitav');
+    expect(ALLOWED_SENDER_PREFIXES).toContain('BTB');
   });
 });
