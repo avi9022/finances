@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { requireEnv } from '../env.js';
+import { waitForOtp } from '../lib/otp.js';
 import type { Scraper } from './types.js';
 
 const LOGIN_URL = 'https://customers.meitav.co.il/v2/login/loginAmit';
@@ -57,11 +58,31 @@ export const meitavScraper: Scraper = {
       // Submit
       const submitButton = page.getByRole('button', { name: 'אישור' });
       await submitButton.waitFor({ state: 'visible', timeout: 5_000 });
+
+      // Capture cutoff BEFORE the click — SMS arrives after.
+      const otpStartedAt = new Date();
       await submitButton.click();
 
-      console.log('Waiting for OTP — enter the code sent to your phone...');
+      console.log('Waiting for OTP from SMS forwarder...');
+      const otp = await waitForOtp({
+        senderPattern: /Meitav|מיטב/i,
+        bodyPattern: /\b(\d{4,8})\b/,
+        since: otpStartedAt,
+        timeoutMs: OTP_TIMEOUT_MS,
+      });
+      console.log('Got OTP, filling form');
+
+      // OTP page: single <input id="codeDigitsInput" maxlength="6"> + submit button with ng-click="confirmPassword()".
+      const otpInput = page.locator('input#codeDigitsInput');
+      await otpInput.waitFor({ state: 'visible', timeout: 15_000 });
+      await otpInput.click();
+      await otpInput.pressSequentially(otp, { delay: 50 });
+
+      // Click the OTP submit button. Playwright waits for it to be enabled (form valid).
+      await page.locator('button[ng-click="confirmPassword()"]').click({ timeout: 10_000 });
+
       await page.waitForURL((url) => !url.pathname.includes('/login/'), {
-        timeout: OTP_TIMEOUT_MS,
+        timeout: 30_000,
       });
 
       // The dashboard's total-savings widget has stable class names: .mainInfoItem.totalItem
