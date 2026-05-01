@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { requireEnv } from '../env.js';
+import { waitForOtp } from '../lib/otp.js';
 import type { Scraper } from './types.js';
 
 const LOGIN_URL = 'https://investors.btbisrael.co.il/login/Initial';
@@ -40,11 +41,34 @@ export const btbScraper: Scraper = {
 
       const smsButton = page.getByRole('button', { name: 'שלחו סיסמה ב-SMS' });
       await smsButton.waitFor({ state: 'visible', timeout: 5_000 });
+
+      // Capture cutoff BEFORE the click — the SMS arrives after.
+      const otpStartedAt = new Date();
       await smsButton.click();
 
-      console.log('Waiting for OTP — enter the code sent to your phone...');
+      console.log('Waiting for OTP from SMS forwarder...');
+      const otp = await waitForOtp({
+        senderPattern: /BTB|ביטיבי/i,
+        bodyPattern: /\b(\d{4,8})\b/,
+        since: otpStartedAt,
+        timeoutMs: OTP_TIMEOUT_MS,
+      });
+      console.log('Got OTP, filling form');
+
+      // OTP page: single <input formcontrolname="otpCode" maxlength="6"> + submit button "לביצוע אימות".
+      const otpInput = page.locator('input[formcontrolname="otpCode"]');
+      await otpInput.waitFor({ state: 'visible', timeout: 15_000 });
+      await otpInput.click();
+      await otpInput.pressSequentially(otp, { delay: 50 });
+
+      try {
+        await page.locator('button', { hasText: 'לביצוע אימות' }).click({ timeout: 3_000 });
+      } catch {
+        // Form auto-submitted on the last digit — fine.
+      }
+
       await page.waitForURL((url) => !url.pathname.includes('/login/'), {
-        timeout: OTP_TIMEOUT_MS,
+        timeout: 30_000,
       });
       console.log(`Logged in. Current URL: ${page.url()}`);
 
