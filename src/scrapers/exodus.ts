@@ -14,25 +14,34 @@ async function getBtcBalance(address: string): Promise<number> {
   return sats / 1e8;
 }
 
-async function ethRpc<T>(method: string, params: unknown[], retries = 3): Promise<T> {
+// Public ETH RPC endpoints (no API key required). We try each in order; one having a
+// flaky upstream doesn't kill the request. Order is roughly by historical reliability.
+const ETH_RPC_ENDPOINTS = [
+  'https://ethereum-rpc.publicnode.com',
+  'https://eth.llamarpc.com',
+  'https://cloudflare-eth.com',
+  'https://1rpc.io/eth',
+];
+
+async function ethRpc<T>(method: string, params: unknown[]): Promise<T> {
   let lastError: Error = new Error('Unknown ETH RPC error');
-  for (let attempt = 0; attempt < retries; attempt++) {
-    if (attempt > 0) await new Promise((r) => setTimeout(r, 1_000 * attempt));
+  for (const endpoint of ETH_RPC_ENDPOINTS) {
     try {
-      const res = await fetch('https://eth.llamarpc.com', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       });
-      if (!res.ok) throw new Error(`ETH RPC failed: ${res.status}`);
-      const json = (await res.json()) as { result: T; error?: { message: string } };
-      if (json.error) throw new Error(`ETH RPC error: ${json.error.message}`);
+      if (!res.ok) throw new Error(`${endpoint} returned ${res.status}`);
+      const json = (await res.json()) as { result?: T; error?: { message: string } };
+      if (json.error) throw new Error(`${endpoint} returned RPC error: ${json.error.message}`);
+      if (json.result === undefined) throw new Error(`${endpoint} returned no result`);
       return json.result;
     } catch (e) {
       lastError = e instanceof Error ? e : new Error(String(e));
     }
   }
-  throw lastError;
+  throw new Error(`All ETH RPC endpoints failed; last error: ${lastError.message}`);
 }
 
 async function getEthBalance(address: string): Promise<number> {
