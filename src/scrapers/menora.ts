@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type BrowserContext, type Frame } from 'playwright';
 import { requireEnv } from '../env.js';
+import { waitForOtp } from '../lib/otp.js';
 import type { Scraper } from './types.js';
 
 const LOGIN_URL = 'https://www.menoramivt.co.il/customer-login/';
@@ -61,11 +62,37 @@ export const menoraScraper: Scraper = {
         .locator('button:visible', { hasText: /שלחו לי קוד|קוד בהודעה|שלח קוד/ })
         .first();
       await submitButton.waitFor({ state: 'visible', timeout: 5_000 });
+
+      // Capture cutoff BEFORE the click — SMS arrives after.
+      const otpStartedAt = new Date();
       await submitButton.click();
 
-      console.log('Waiting for OTP — handle any CAPTCHA + enter the code sent to your phone...');
+      console.log('Waiting for OTP from SMS forwarder...');
+      const otp = await waitForOtp({
+        senderPattern: /Menora|מנורה/i,
+        bodyPattern: /\b(\d{4,8})\b/,
+        since: otpStartedAt,
+        timeoutMs: OTP_TIMEOUT_MS,
+      });
+      console.log('Got OTP, filling form');
+
+      // OTP form has 6 single-digit <input>s; first has id="otp-input-1" with maxlength=6
+      // (auto-advance fills the rest).
+      const otpFrame = await findFrameWith(context, 'input#otp-input-1');
+      const firstOtp = otpFrame.locator('input#otp-input-1');
+      await firstOtp.waitFor({ state: 'visible', timeout: 15_000 });
+      await firstOtp.click();
+      await firstOtp.pressSequentially(otp, { delay: 50 });
+
+      // Submit. Form may auto-submit on the 6th digit.
+      try {
+        await otpFrame.locator('button[data-mnr-bo="send-code-btn"]').click({ timeout: 3_000 });
+      } catch {
+        // Auto-submitted on the last digit — fine.
+      }
+
       await page.waitForURL((url) => !url.href.includes('customer-login'), {
-        timeout: OTP_TIMEOUT_MS,
+        timeout: 30_000,
       });
 
       // The dashboard is an SPA — wait for the balance widget to render.
