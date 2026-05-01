@@ -41,10 +41,12 @@ export async function waitForOtp(opts: WaitForOtpOptions): Promise<string> {
     // Select all SMS since the cutoff, filter by senderPattern in JS.
     // We don't push the regex into Postgres because JS regex semantics (\b, flags) don't
     // map cleanly to Postgres POSIX regex, and the row volume since `since` is tiny anyway.
+    // We compare against `created_at` (when the server inserted the row), not a phone-side
+    // timestamp — phone forwarders' timestamp formats vary too much to be worth normalizing.
     const result = await pool.query<{ sender: string; body: string }>(
       `SELECT sender, body FROM sms_messages
-       WHERE received_at > $1
-       ORDER BY received_at ASC`,
+       WHERE created_at > $1
+       ORDER BY created_at ASC`,
       [opts.since.toISOString()],
     );
     for (const row of result.rows) {

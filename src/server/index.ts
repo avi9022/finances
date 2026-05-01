@@ -11,8 +11,13 @@ app.post('/sms', async (c) => {
   try {
     raw = await c.req.json();
   } catch {
+    const text = await c.req.text().catch(() => '<unreadable>');
+    console.log('[sms] non-JSON body received:', text);
     return c.json({ error: 'invalid JSON' }, 400);
   }
+
+  // Log every payload so we always have visibility into what the forwarder sends.
+  console.log('[sms] raw payload:', JSON.stringify(raw));
 
   const parsed = parseSmsRequest(raw);
   if (!parsed.ok) {
@@ -21,10 +26,10 @@ app.post('/sms', async (c) => {
 
   const pool = getPool();
   const result = await pool.query<{ id: string }>(
-    `INSERT INTO sms_messages (sender, body, received_at, raw_payload)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO sms_messages (sender, body, raw_payload)
+     VALUES ($1, $2, $3)
      RETURNING id`,
-    [parsed.value.sender, parsed.value.body, parsed.value.received_at, JSON.stringify(raw)],
+    [parsed.value.sender, parsed.value.body, JSON.stringify(raw)],
   );
 
   const id = result.rows[0]?.id;
