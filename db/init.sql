@@ -5,3 +5,14 @@ CREATE TABLE sms_messages (
   raw_payload JSONB NOT NULL,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE balances (
+  id              BIGSERIAL PRIMARY KEY,
+  source          TEXT NOT NULL,
+  account_number  TEXT NOT NULL,
+  balance         NUMERIC(14, 2) NOT NULL,
+  currency        TEXT NOT NULL,
+  scraped_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_balances_source_scraped ON balances (source, scraped_at DESC);
