@@ -4,3 +4,4 @@ dist/
 .playwright-profiles/
 .playwright-mcp/
 *.log
+.superpowers/
