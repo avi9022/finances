@@ -1,5 +1,6 @@
 import '../env.js';
 import { serve } from '@hono/node-server';
+import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { queryLatestBalances } from '../lib/balances.js';
 import { getPool } from '../lib/db.js';
@@ -114,6 +115,17 @@ app.post('/debug', async (c) => {
   await fs.appendFile('/tmp/finances-debug.log', entry);
   return c.json({ ok: true, bytes: text.length });
 });
+
+// Serve the built frontend (run `pnpm --filter @finances/frontend build` first).
+// This is the LAST middleware so it doesn't shadow explicit /api/* and /sms routes above.
+// Path is relative to where the backend runs (cwd = packages/backend/).
+app.use(
+  '/*',
+  serveStatic({
+    root: '../frontend/dist',
+    rewriteRequestPath: (p) => (p === '/' ? '/index.html' : p),
+  }),
+);
 
 const port = Number(process.env.PORT ?? 8080);
 serve({ fetch: app.fetch, port, hostname: '0.0.0.0' }, (info) => {
