@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../env.js';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { getPool } from '../lib/db.js';

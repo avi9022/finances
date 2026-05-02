@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../env.js';
 import pg from 'pg';
 
 let pool: pg.Pool | null = null;

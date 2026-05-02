@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './env.js';
 import { blinkScraper } from './scrapers/blink.js';
 import { btbScraper } from './scrapers/btb.js';
 import { exodusScraper } from './scrapers/exodus.js';
