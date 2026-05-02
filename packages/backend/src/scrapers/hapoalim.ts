@@ -1,6 +1,6 @@
 import { CompanyTypes, createScraper } from 'israeli-bank-scrapers';
 import { requireEnv } from '../env.js';
-import type { Scraper } from './types.js';
+import type { Scraper } from '@finances/shared';
 
 export const hapoalimScraper: Scraper = {
   name: 'Hapoalim',

@@ -1,7 +1,7 @@
 import { chromium, type Frame, type Page } from 'playwright';
 import { requireEnv } from '../env.js';
 import { waitForOtp } from '../lib/otp.js';
-import type { Scraper } from './types.js';
+import type { Scraper } from '@finances/shared';
 
 const LOGIN_URL = 'https://my.migdal.co.il/mymigdal/process/login';
 const OTP_TIMEOUT_MS = 3 * 60 * 1_000;

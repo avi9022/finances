@@ -7,7 +7,7 @@ import { leumiScraper } from './scrapers/leumi.js';
 import { meitavScraper } from './scrapers/meitav.js';
 import { menoraScraper } from './scrapers/menora.js';
 import { migdalScraper } from './scrapers/migdal.js';
-import type { Scraper } from './scrapers/types.js';
+import type { Scraper } from '@finances/shared';
 
 const allScrapers: Scraper[] = [
   hapoalimScraper,

@@ -1,6 +1,6 @@
 import { requireEnv } from '../env.js';
 import { OtpTimeoutError, waitForOtp } from '../lib/otp.js';
-import type { Scraper } from './types.js';
+import type { Scraper } from '@finances/shared';
 
 async function getUsdToIlsRate(): Promise<number> {
   const res = await fetch(

@@ -1,5 +1,5 @@
 import { requireEnv } from '../env.js';
-import type { Scraper } from './types.js';
+import type { Scraper } from '@finances/shared';
 
 const USDT_ERC20_CONTRACT = '0xdAC17F958D2ee523a2206206994597C13D831ec7';
 const USDT_SOLANA_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';

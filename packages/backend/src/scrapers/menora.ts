@@ -3,7 +3,7 @@ import path from 'node:path';
 import { chromium, type BrowserContext, type Frame } from 'playwright';
 import { requireEnv } from '../env.js';
 import { waitForOtp } from '../lib/otp.js';
-import type { Scraper } from './types.js';
+import type { Scraper } from '@finances/shared';
 
 const LOGIN_URL = 'https://www.menoramivt.co.il/customer-login/';
 const OTP_TIMEOUT_MS = 5 * 60 * 1_000;
