@@ -1,4 +1,6 @@
 import './env.js';
+import { insertBalances } from './lib/balances.js';
+import { closePool } from './lib/db.js';
 import { blinkScraper } from './scrapers/blink.js';
 import { btbScraper } from './scrapers/btb.js';
 import { exodusScraper } from './scrapers/exodus.js';
@@ -40,7 +42,10 @@ for (const scraper of scrapers) {
     for (const account of result.accounts) {
       console.log(`  ${account.accountNumber}: ${formatter.format(account.balance)}`);
     }
+    await insertBalances(result);
   } catch (error) {
     console.error(`  FAILED: ${error instanceof Error ? error.message : error}`);
   }
 }
+
+await closePool();
