@@ -1,6 +1,7 @@
 import '../env.js';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
+import { queryLatestBalances } from '../lib/balances.js';
 import { getPool } from '../lib/db.js';
 import { parseSmsRequest } from './schema.js';
 
@@ -38,6 +39,11 @@ app.post('/sms', async (c) => {
 });
 
 app.get('/health', (c) => c.json({ ok: true }));
+
+app.get('/api/balances', async (c) => {
+  const result = await queryLatestBalances();
+  return c.json(result);
+});
 
 // Blink balance ingest. The phone's MacroDroid macro POSTs the FULL screen-content
 // dictionary captured by `Read Screen Contents`. We parse it server-side because the
