@@ -1,9 +1,9 @@
 export function SkeletonCard() {
   return (
-    <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 animate-pulse">
-      <div className="h-3 w-1/2 bg-neutral-800 rounded mb-3" />
-      <div className="h-7 w-3/4 bg-neutral-800 rounded mb-2" />
-      <div className="h-3 w-1/3 bg-neutral-800 rounded" />
+    <div className="rounded-lg border border-neutral-200 bg-white p-4 animate-pulse dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="h-3 w-1/2 rounded bg-neutral-200 dark:bg-neutral-800 mb-3" />
+      <div className="h-7 w-3/4 rounded bg-neutral-200 dark:bg-neutral-800 mb-2" />
+      <div className="h-3 w-1/3 rounded bg-neutral-200 dark:bg-neutral-800" />
     </div>
   );
 }
