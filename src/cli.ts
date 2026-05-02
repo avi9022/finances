@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { blinkScraper } from './scrapers/blink.js';
 import { btbScraper } from './scrapers/btb.js';
 import { exodusScraper } from './scrapers/exodus.js';
 import { hapoalimScraper } from './scrapers/hapoalim.js';
@@ -16,6 +17,7 @@ const allScrapers: Scraper[] = [
   menoraScraper,
   meitavScraper,
   btbScraper,
+  blinkScraper,
 ];
 
 const filter = process.argv.slice(2).map((a) => a.toLowerCase());
