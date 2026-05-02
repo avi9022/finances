@@ -6,3 +6,4 @@ dist/
 *.log
 .superpowers/
 packages/frontend/dist/
+*.tsbuildinfo
