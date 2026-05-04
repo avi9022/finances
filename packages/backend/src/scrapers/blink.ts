@@ -13,18 +13,14 @@ async function getUsdToIlsRate(): Promise<number> {
   return rate;
 }
 
-const TOTAL_TIMEOUT_MS = 30 * 60 * 1_000; // 30 minutes
-const PER_ATTEMPT_TIMEOUT_MS = 30_000; // 30 seconds per re-trigger
+const TOTAL_TIMEOUT_MS = 30 * 60 * 1_000;
+const PER_ATTEMPT_TIMEOUT_MS = 30_000;
 
 export const blinkScraper: Scraper = {
   name: 'Blink',
   async run() {
     const triggerUrl = requireEnv('BLINK_TRIGGER_URL');
 
-    // The MacroDroid macro has a `Keyguard NOT locked` constraint, so the trigger is
-    // a no-op when the phone is locked. We retry the trigger every 30 seconds; whenever
-    // the phone happens to be unlocked, the next trigger fires the macro and the balance
-    // row arrives. Eventual consistency — succeeds on the next unlock window.
     const startedAt = new Date();
     const deadline = Date.now() + TOTAL_TIMEOUT_MS;
     let attempts = 0;

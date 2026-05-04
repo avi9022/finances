@@ -5,8 +5,6 @@ export type Theme = 'light' | 'dark';
 const STORAGE_KEY = 'theme';
 
 function getInitialTheme(): Theme {
-  // index.html's inline script already set the class before React mounts —
-  // read from there to stay in sync and avoid a flash.
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 

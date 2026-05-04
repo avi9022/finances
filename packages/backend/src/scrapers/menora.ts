@@ -17,7 +17,7 @@ async function findFrameWith(context: BrowserContext, selector: string): Promise
         return frame;
       }
     } catch {
-      // not in this frame, try next
+      void 0;
     }
   }
   return page.mainFrame();
@@ -31,8 +31,6 @@ export const menoraScraper: Scraper = {
 
     await mkdir(PROFILE_DIR, { recursive: true });
 
-    // Persistent context preserves cookies & device-trust between runs,
-    // so CAPTCHA only triggers on the first run.
     const context = await chromium.launchPersistentContext(PROFILE_DIR, {
       headless: false,
       args: ['--disable-blink-features=AutomationControlled'],
@@ -63,7 +61,6 @@ export const menoraScraper: Scraper = {
         .first();
       await submitButton.waitFor({ state: 'visible', timeout: 5_000 });
 
-      // Capture cutoff BEFORE the click — SMS arrives after.
       const otpStartedAt = new Date();
       await submitButton.click();
 
@@ -76,31 +73,24 @@ export const menoraScraper: Scraper = {
       });
       console.log('Got OTP, filling form');
 
-      // OTP form has 6 single-digit <input>s; first has id="otp-input-1" with maxlength=6
-      // (auto-advance fills the rest).
       const otpFrame = await findFrameWith(context, 'input#otp-input-1');
       const firstOtp = otpFrame.locator('input#otp-input-1');
       await firstOtp.waitFor({ state: 'visible', timeout: 15_000 });
       await firstOtp.click();
       await firstOtp.pressSequentially(otp, { delay: 50 });
 
-      // Submit. Form may auto-submit on the 6th digit.
       try {
         await otpFrame.locator('button[data-mnr-bo="send-code-btn"]').click({ timeout: 3_000 });
       } catch {
-        // Auto-submitted on the last digit — fine.
+        void 0;
       }
 
       await page.waitForURL((url) => !url.href.includes('customer-login'), {
         timeout: 30_000,
       });
 
-      // The dashboard is an SPA — wait for the balance widget to render.
-      // The balance is shown directly on the dashboard; no further navigation needed.
       await page.locator('[data-mnr-bo="-title-text"]').first().waitFor({ state: 'visible', timeout: 30_000 });
 
-      // tsx/esbuild's keepNames wraps ALL named functions (declarations + const arrows) with
-      // __name() — which crashes in the browser context. Only inline anonymous arrows are safe.
       const balance = await page.evaluate((): number | null => {
         for (const el of Array.from(document.querySelectorAll<HTMLElement>('span, div'))) {
           if (el.textContent?.trim() === 'כמה יש לי בקופה') {

@@ -18,7 +18,7 @@ export const hapoalimScraper: Scraper = {
       startDate: oneMonthAgo,
       combineInstallments: false,
       showBrowser: true,
-      timeout: 180000, // 3 minutes — enough time to receive and enter OTP
+      timeout: 180000,
     });
 
     const result = await scraper.scrape(credentials);

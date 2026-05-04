@@ -1,9 +1,3 @@
-/**
- * Case-insensitive prefix allowlist. The forwarder reports the originating address as it
- * appears on the phone — banks vary: "Migdal", "BTB-Israel", "Menora-Mivt", etc. We accept
- * anything that starts with one of these (case-insensitive) so suffix variants pass without
- * needing an exact-match entry per variant.
- */
 export const ALLOWED_SENDER_PREFIXES = [
   'Hapoalim',
   'Leumi',

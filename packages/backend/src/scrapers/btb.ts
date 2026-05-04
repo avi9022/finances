@@ -16,7 +16,6 @@ export const btbScraper: Scraper = {
 
     await mkdir(PROFILE_DIR, { recursive: true });
 
-    // Persistent context preserves reCAPTCHA / device trust between runs.
     const context = await chromium.launchPersistentContext(PROFILE_DIR, {
       headless: false,
       args: ['--disable-blink-features=AutomationControlled'],
@@ -33,8 +32,6 @@ export const btbScraper: Scraper = {
       await page.goto(LOGIN_URL);
       await page.waitForLoadState('domcontentloaded');
 
-      // The ID input is a Material Design <input type="tel"> with a floating label
-      // (no `placeholder` attribute), so target by type — it's the only tel input on the page.
       const idInput = page.locator('input[type="tel"]').first();
       await idInput.waitFor({ state: 'visible', timeout: 15_000 });
       await idInput.pressSequentially(nationalId, { delay: 80 });
@@ -42,7 +39,6 @@ export const btbScraper: Scraper = {
       const smsButton = page.getByRole('button', { name: 'שלחו סיסמה ב-SMS' });
       await smsButton.waitFor({ state: 'visible', timeout: 5_000 });
 
-      // Capture cutoff BEFORE the click — the SMS arrives after.
       const otpStartedAt = new Date();
       await smsButton.click();
 
@@ -55,7 +51,6 @@ export const btbScraper: Scraper = {
       });
       console.log('Got OTP, filling form');
 
-      // OTP page: single <input formcontrolname="otpCode" maxlength="6"> + submit button "לביצוע אימות".
       const otpInput = page.locator('input[formcontrolname="otpCode"]');
       await otpInput.waitFor({ state: 'visible', timeout: 15_000 });
       await otpInput.click();
@@ -64,7 +59,7 @@ export const btbScraper: Scraper = {
       try {
         await page.locator('button', { hasText: 'לביצוע אימות' }).click({ timeout: 3_000 });
       } catch {
-        // Form auto-submitted on the last digit — fine.
+        void 0;
       }
 
       await page.waitForURL((url) => !url.pathname.includes('/login/'), {
@@ -72,9 +67,6 @@ export const btbScraper: Scraper = {
       });
       console.log(`Logged in. Current URL: ${page.url()}`);
 
-      // The dashboard shows the consolidated portfolio total under the label "סכום תיק כולל".
-      // Wait for the label to render, then poll the smallest ancestor whose text starts with
-      // that label and contains a ₪ amount (smallest = the immediate label+value container).
       await page.getByText('סכום תיק כולל').first().waitFor({ state: 'visible', timeout: 30_000 });
 
       let balance: number | null = null;

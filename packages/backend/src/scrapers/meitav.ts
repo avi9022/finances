@@ -26,7 +26,6 @@ export const meitavScraper: Scraper = {
 
     await mkdir(PROFILE_DIR, { recursive: true });
 
-    // Persistent context preserves reCAPTCHA / device trust between runs.
     const context = await chromium.launchPersistentContext(PROFILE_DIR, {
       headless: false,
       args: ['--disable-blink-features=AutomationControlled'],
@@ -43,23 +42,18 @@ export const meitavScraper: Scraper = {
       await page.goto(LOGIN_URL);
       await page.waitForLoadState('domcontentloaded');
 
-      // Fill ID
       const idInput = page.getByPlaceholder('*מספר תעודת זהות');
       await idInput.waitFor({ state: 'visible', timeout: 15_000 });
       await idInput.pressSequentially(nationalId, { delay: 80 });
 
-      // Select phone prefix dropdown
       await page.locator('select').first().selectOption(prefix);
 
-      // Fill phone number (without prefix)
       const phoneInput = page.getByPlaceholder('*מספר טלפון');
       await phoneInput.pressSequentially(phoneRest, { delay: 80 });
 
-      // Submit
       const submitButton = page.getByRole('button', { name: 'אישור' });
       await submitButton.waitFor({ state: 'visible', timeout: 5_000 });
 
-      // Capture cutoff BEFORE the click — SMS arrives after.
       const otpStartedAt = new Date();
       await submitButton.click();
 
@@ -72,22 +66,17 @@ export const meitavScraper: Scraper = {
       });
       console.log('Got OTP, filling form');
 
-      // OTP page: single <input id="codeDigitsInput" maxlength="6"> + submit button with ng-click="confirmPassword()".
       const otpInput = page.locator('input#codeDigitsInput');
       await otpInput.waitFor({ state: 'visible', timeout: 15_000 });
       await otpInput.click();
       await otpInput.pressSequentially(otp, { delay: 50 });
 
-      // Click the OTP submit button. Playwright waits for it to be enabled (form valid).
       await page.locator('button[ng-click="confirmPassword()"]').click({ timeout: 10_000 });
 
       await page.waitForURL((url) => !url.pathname.includes('/login/'), {
         timeout: 30_000,
       });
 
-      // The dashboard's total-savings widget has stable class names: .mainInfoItem.totalItem
-      // contains a label "סה"כ חיסכון בגמל ופנסיה" and an <input> whose value is the balance.
-      // The input starts at ₪0.00 and updates once data loads — poll until populated.
       const totalItem = page.locator('.mainInfoItem.totalItem');
       await totalItem.waitFor({ state: 'visible', timeout: 30_000 });
       const balanceInput = totalItem.locator('input').first();

@@ -4,6 +4,9 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { queryLatestBalances } from '../lib/balances.js';
 import { getPool } from '../lib/db.js';
+import { startBoss, stopBoss } from '../lib/queue.js';
+import { registerWorker, scheduleCleanup } from '../worker.js';
+import { runsRouter } from './runs.js';
 import { parseSmsRequest } from './schema.js';
 
 const app = new Hono();
@@ -18,7 +21,6 @@ app.post('/sms', async (c) => {
     return c.json({ error: 'invalid JSON' }, 400);
   }
 
-  // Log every payload so we always have visibility into what the forwarder sends.
   console.log('[sms] raw payload:', JSON.stringify(raw));
 
   const parsed = parseSmsRequest(raw);
@@ -46,14 +48,8 @@ app.get('/api/balances', async (c) => {
   return c.json(result);
 });
 
-// Blink balance ingest. The phone's MacroDroid macro POSTs the FULL screen-content
-// dictionary captured by `Read Screen Contents`. We parse it server-side because the
-// balance view has no stable testID — MacroDroid falls back to positional `index:N`
-// keys which shift between runs as notifications / overlays come and go.
-//
-// Heuristic: among entries whose `text` starts with `$` (after stripping the RTL mark
-// and whitespace), pick the one with the largest bounds height — the prominent balance
-// display renders in much larger type than the small change-amount labels around it.
+app.route('/api/runs', runsRouter);
+
 app.post('/blink-balance', async (c) => {
   let raw: unknown;
   try {
@@ -90,7 +86,6 @@ app.post('/blink-balance', async (c) => {
     return c.json({ error: 'no balance-like entry found in screen dict' }, 422);
   }
 
-  // Strip $ and , so the body is just the numeric balance.
   const numeric = bestText.replace(/[$,]/g, '');
   const pool = getPool();
   const result = await pool.query<{ id: string }>(
@@ -103,9 +98,6 @@ app.post('/blink-balance', async (c) => {
   return c.json({ id: result.rows[0]?.id, balance: numeric }, 200);
 });
 
-// Temporary debug endpoint: accepts ANY body and dumps it to /tmp/finances-debug.log.
-// Used during MacroDroid development to inspect screen-content dictionaries that are
-// too big to view in a phone notification. Remove once Blink scraping is wired up.
 app.post('/debug', async (c) => {
   const text = await c.req.text();
   const stamp = new Date().toISOString();
@@ -116,9 +108,6 @@ app.post('/debug', async (c) => {
   return c.json({ ok: true, bytes: text.length });
 });
 
-// Serve the built frontend (run `pnpm --filter @finances/frontend build` first).
-// This is the LAST middleware so it doesn't shadow explicit /api/* and /sms routes above.
-// Path is relative to where the backend runs (cwd = packages/backend/).
 app.use(
   '/*',
   serveStatic({
@@ -127,7 +116,20 @@ app.use(
   }),
 );
 
+const boss = await startBoss();
+await registerWorker(boss);
+await scheduleCleanup(boss);
+
 const port = Number(process.env.PORT ?? 8080);
-serve({ fetch: app.fetch, port, hostname: '0.0.0.0' }, (info) => {
+const server = serve({ fetch: app.fetch, port, hostname: '0.0.0.0' }, (info) => {
   console.log(`webhook listening on http://0.0.0.0:${info.port}`);
 });
+
+const shutdown = async (signal: string) => {
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  server.close();
+  await stopBoss();
+  process.exit(0);
+};
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('SIGINT', () => void shutdown('SIGINT'));

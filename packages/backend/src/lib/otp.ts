@@ -1,10 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { getPool } from './db.js';
 
-/**
- * Extract an OTP code from an SMS body using a regex with capture group 1 = digits.
- * Returns null if the regex doesn't match or has no capture group.
- */
 export function extractOtp(body: string, pattern: RegExp): string | null {
   const match = body.match(pattern);
   if (!match || typeof match[1] !== 'string') return null;
@@ -12,15 +8,10 @@ export function extractOtp(body: string, pattern: RegExp): string | null {
 }
 
 export type WaitForOtpOptions = {
-  /** Regex matched against the `sender` column. */
   senderPattern: RegExp;
-  /** Regex with capture group 1 = OTP digits. */
   bodyPattern: RegExp;
-  /** Cutoff: only consider rows with received_at > since. Capture BEFORE clicking the button. */
   since: Date;
-  /** Max wait, default 90s. */
   timeoutMs?: number;
-  /** Poll interval, default 1s. */
   pollIntervalMs?: number;
 };
 
@@ -38,11 +29,6 @@ export async function waitForOtp(opts: WaitForOtpOptions): Promise<string> {
   const pool = getPool();
 
   while (Date.now() < deadline) {
-    // Select all SMS since the cutoff, filter by senderPattern in JS.
-    // We don't push the regex into Postgres because JS regex semantics (\b, flags) don't
-    // map cleanly to Postgres POSIX regex, and the row volume since `since` is tiny anyway.
-    // We compare against `created_at` (when the server inserted the row), not a phone-side
-    // timestamp — phone forwarders' timestamp formats vary too much to be worth normalizing.
     const result = await pool.query<{ sender: string; body: string }>(
       `SELECT sender, body FROM sms_messages
        WHERE created_at > $1

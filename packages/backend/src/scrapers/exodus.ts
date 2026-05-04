@@ -14,8 +14,6 @@ async function getBtcBalance(address: string): Promise<number> {
   return sats / 1e8;
 }
 
-// Public ETH RPC endpoints (no API key required). We try each in order; one having a
-// flaky upstream doesn't kill the request. Order is roughly by historical reliability.
 const ETH_RPC_ENDPOINTS = [
   'https://ethereum-rpc.publicnode.com',
   'https://eth.llamarpc.com',

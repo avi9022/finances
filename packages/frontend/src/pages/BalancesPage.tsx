@@ -2,17 +2,13 @@ import { useEffect, useState } from 'react';
 import { ProviderGrid } from '../components/ProviderGrid.js';
 import { SkeletonGrid } from '../components/Skeleton.js';
 import { StaleBanner } from '../components/StaleBanner.js';
-import { ThemeToggle } from '../components/ThemeToggle.js';
 import { TotalCard } from '../components/TotalCard.js';
 import { useBalances } from '../hooks/useBalances.js';
-import { useTheme } from '../hooks/useTheme.js';
 import { formatRelativeAgo } from '../lib/format.js';
 
-export function MainView() {
+export function BalancesPage() {
   const { data, isLoading, isError, error, refetch } = useBalances();
-  const { theme, toggle } = useTheme();
 
-  // Re-render every 60s so "X ago" labels update for cards already on screen.
   const [, force] = useState(0);
   useEffect(() => {
     const id = setInterval(() => force((n) => n + 1), 60_000);
@@ -22,12 +18,9 @@ export function MainView() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Finances</h1>
-        <div className="flex items-center gap-3">
-          <div className="text-xs text-neutral-500">
-            {data ? `Last: ${formatRelativeAgo(data.asOf)}` : '—'}
-          </div>
-          <ThemeToggle theme={theme} onToggle={toggle} />
+        <h1 className="text-xl font-semibold">Balances</h1>
+        <div className="text-xs text-neutral-500">
+          {data ? `Last: ${formatRelativeAgo(data.asOf)}` : '—'}
         </div>
       </header>
 
@@ -52,7 +45,7 @@ export function MainView() {
             <SkeletonGrid />
           ) : data && data.providers.length === 0 ? (
             <div className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
-              No balances yet. Run <code className="text-neutral-700 dark:text-neutral-200">pnpm scrape</code> from the project root to populate.
+              No balances yet. Go to <strong>Runs</strong> and start a new run.
             </div>
           ) : (
             data && <ProviderGrid providers={data.providers} />

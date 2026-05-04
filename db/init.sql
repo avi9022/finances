@@ -16,3 +16,9 @@ CREATE TABLE balances (
 );
 
 CREATE INDEX idx_balances_source_scraped ON balances (source, scraped_at DESC);
+
+CREATE TABLE IF NOT EXISTS runs (
+  id           BIGSERIAL PRIMARY KEY,
+  triggered_by TEXT NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
