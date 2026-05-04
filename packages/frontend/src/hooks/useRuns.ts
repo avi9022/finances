@@ -9,7 +9,12 @@ type StartRunInput = {
 };
 
 type StartRunSuccess = { ok: true; runId: number };
-type StartRunConflict = { ok: false; reason: 'conflict'; runId: number };
+type StartRunConflict = {
+  ok: false;
+  reason: 'conflict';
+  runId: number;
+  conflictingProviders: string[];
+};
 type StartRunResult = StartRunSuccess | StartRunConflict;
 
 export function useRunsList() {
@@ -52,7 +57,17 @@ export function useStartRun() {
           e.response?.status === 409 &&
           typeof e.response.data?.runId === 'number'
         ) {
-          return { ok: false, reason: 'conflict', runId: e.response.data.runId };
+          const conflictingProviders: string[] = Array.isArray(
+            e.response.data?.conflictingProviders,
+          )
+            ? e.response.data.conflictingProviders
+            : [];
+          return {
+            ok: false,
+            reason: 'conflict',
+            runId: e.response.data.runId,
+            conflictingProviders,
+          };
         }
         throw e;
       }

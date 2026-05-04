@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { allScrapers } from '../lib/runScrapers.js';
-import { createRun, getRun, hasIncompleteRun, listRuns } from '../lib/runs.js';
+import { createRun, getInFlightProviders, getRun, listRuns } from '../lib/runs.js';
 import type { TriggeredBy } from '@finances/shared';
 
 const KNOWN_PROVIDERS = new Set(allScrapers.map((s) => s.name));
@@ -43,9 +43,18 @@ runsRouter.post('/', async (c) => {
   }
   const triggeredBy = triggeredByRaw as TriggeredBy;
 
-  const incomplete = await hasIncompleteRun();
-  if (incomplete) {
-    return c.json({ error: 'a run is already in progress', runId: incomplete.runId }, 409);
+  const inFlight = await getInFlightProviders(providers);
+  if (inFlight.length > 0) {
+    const names = inFlight.map((p) => p.provider).sort();
+    const runId = inFlight[0]!.runId;
+    return c.json(
+      {
+        error: `already in progress: ${names.join(', ')}`,
+        conflictingProviders: names,
+        runId,
+      },
+      409,
+    );
   }
 
   const runId = await createRun({ providers, triggeredBy });

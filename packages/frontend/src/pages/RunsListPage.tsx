@@ -12,13 +12,13 @@ export function RunsListPage() {
   const navigate = useNavigate();
   const { data: runs = [], isLoading } = useRunsList();
   const startRun = useStartRun();
-  const [conflictRunId, setConflictRunId] = useState<number | null>(null);
+  const [conflict, setConflict] = useState<{ runId: number; providers: string[] } | null>(null);
 
   const handleStart = async (providers?: string[], triggeredBy: 'manual' | 'single' = 'manual') => {
-    setConflictRunId(null);
+    setConflict(null);
     const result = await startRun.mutateAsync({ providers, triggeredBy });
     if (result.ok) navigate(`/runs/${result.runId}`);
-    else setConflictRunId(result.runId);
+    else setConflict({ runId: result.runId, providers: result.conflictingProviders });
   };
 
   return (
@@ -52,14 +52,14 @@ export function RunsListPage() {
         </div>
       </header>
 
-      {conflictRunId !== null && (
+      {conflict && (
         <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
-          A run is already in progress.{' '}
+          Already running: <strong>{conflict.providers.join(', ')}</strong>.{' '}
           <button
-            onClick={() => navigate(`/runs/${conflictRunId}`)}
+            onClick={() => navigate(`/runs/${conflict.runId}`)}
             className="underline hover:no-underline"
           >
-            View run #{conflictRunId}
+            View run #{conflict.runId}
           </button>
         </div>
       )}

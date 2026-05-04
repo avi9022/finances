@@ -24,18 +24,24 @@ export async function createRun(input: CreateRunInput): Promise<number> {
   return runId;
 }
 
-export async function hasIncompleteRun(): Promise<{ runId: number } | null> {
+export type InFlightProvider = { provider: string; runId: number };
+
+export async function getInFlightProviders(providers: string[]): Promise<InFlightProvider[]> {
+  if (providers.length === 0) return [];
   const pool = getPool();
-  const result = await pool.query<{ run_id: string }>(
-    `SELECT DISTINCT (j.data->>'runId')::bigint::text AS run_id
+  const result = await pool.query<{ provider: string; run_id: string }>(
+    `SELECT j.data->>'provider' AS provider,
+            (j.data->>'runId')::bigint::text AS run_id
      FROM pgboss.job j
-     WHERE j.name = $1 AND j.state IN ('created', 'active', 'retry')
-     ORDER BY run_id DESC
-     LIMIT 1`,
-    [QUEUE_NAME],
+     WHERE j.name = $1
+       AND j.state IN ('created', 'active', 'retry')
+       AND j.data->>'provider' = ANY($2::text[])`,
+    [QUEUE_NAME, providers],
   );
-  if (result.rows.length === 0) return null;
-  return { runId: parseInt(result.rows[0]!.run_id, 10) };
+  return result.rows.map((r) => ({
+    provider: r.provider,
+    runId: parseInt(r.run_id, 10),
+  }));
 }
 
 type RunRow = {
