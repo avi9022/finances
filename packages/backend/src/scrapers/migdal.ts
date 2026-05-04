@@ -1,5 +1,6 @@
 import { chromium, type Frame, type Page } from 'playwright';
 import { requireEnv } from '../env.js';
+import { shouldShowBrowser } from '../lib/browserConfig.js';
 import { waitForOtp } from '../lib/otp.js';
 import type { Scraper } from '@finances/shared';
 
@@ -23,7 +24,7 @@ export const migdalScraper: Scraper = {
   name: 'Migdal',
   async run() {
     const nationalId = requireEnv('MIGDAL_ID');
-    const browser = await chromium.launch({ headless: false });
+    const browser = await chromium.launch({ headless: !shouldShowBrowser('Migdal') });
     const page = await browser.newPage();
 
     try {

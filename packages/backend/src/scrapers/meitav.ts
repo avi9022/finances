@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { requireEnv } from '../env.js';
+import { shouldShowBrowser } from '../lib/browserConfig.js';
 import { waitForOtp } from '../lib/otp.js';
 import type { Scraper } from '@finances/shared';
 
@@ -27,7 +28,7 @@ export const meitavScraper: Scraper = {
     await mkdir(PROFILE_DIR, { recursive: true });
 
     const context = await chromium.launchPersistentContext(PROFILE_DIR, {
-      headless: false,
+      headless: !shouldShowBrowser('Meitav'),
       args: ['--disable-blink-features=AutomationControlled'],
       viewport: { width: 1280, height: 800 },
     });

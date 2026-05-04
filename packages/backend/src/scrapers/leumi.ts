@@ -1,5 +1,6 @@
 import { CompanyTypes, createScraper } from 'israeli-bank-scrapers';
 import { requireEnv } from '../env.js';
+import { shouldShowBrowser } from '../lib/browserConfig.js';
 import type { Scraper } from '@finances/shared';
 
 export const leumiScraper: Scraper = {
@@ -17,7 +18,7 @@ export const leumiScraper: Scraper = {
       companyId: CompanyTypes.leumi,
       startDate: oneMonthAgo,
       combineInstallments: false,
-      showBrowser: true,
+      showBrowser: shouldShowBrowser('Leumi'),
     });
 
     const result = await scraper.scrape(credentials);

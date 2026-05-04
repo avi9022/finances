@@ -1,5 +1,6 @@
 import { CompanyTypes, createScraper } from 'israeli-bank-scrapers';
 import { requireEnv } from '../env.js';
+import { shouldShowBrowser } from '../lib/browserConfig.js';
 import type { Scraper } from '@finances/shared';
 
 export const hapoalimScraper: Scraper = {
@@ -17,7 +18,7 @@ export const hapoalimScraper: Scraper = {
       companyId: CompanyTypes.hapoalim,
       startDate: oneMonthAgo,
       combineInstallments: false,
-      showBrowser: true,
+      showBrowser: shouldShowBrowser('Hapoalim'),
       timeout: 180000,
     });
 
