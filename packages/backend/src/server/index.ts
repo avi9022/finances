@@ -6,6 +6,7 @@ import { queryLatestBalances } from '../lib/balances.js';
 import { getPool } from '../lib/db.js';
 import { startBoss, stopBoss } from '../lib/queue.js';
 import { registerWorker, scheduleCleanup } from '../worker.js';
+import { jobsRouter } from './jobs.js';
 import { runsRouter } from './runs.js';
 import { parseSmsRequest } from './schema.js';
 
@@ -49,6 +50,7 @@ app.get('/api/balances', async (c) => {
 });
 
 app.route('/api/runs', runsRouter);
+app.route('/api/jobs', jobsRouter);
 
 app.post('/blink-balance', async (c) => {
   let raw: unknown;

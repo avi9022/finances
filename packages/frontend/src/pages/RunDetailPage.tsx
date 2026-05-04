@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { StatusBadge } from '../components/StatusBadge.js';
-import { useRun, useStartRun } from '../hooks/useRuns.js';
+import { useRetryJobs, useRun } from '../hooks/useRuns.js';
 import { formatRelativeAgo } from '../lib/format.js';
 
 export function RunDetailPage() {
@@ -9,14 +8,10 @@ export function RunDetailPage() {
   const runId = id ? parseInt(id, 10) : null;
   const navigate = useNavigate();
   const { data: run, isLoading, isError, error } = useRun(runId);
-  const startRun = useStartRun();
-  const [conflict, setConflict] = useState<{ runId: number; providers: string[] } | null>(null);
+  const retryJobs = useRetryJobs();
 
-  const startProviders = async (providers: string[]) => {
-    setConflict(null);
-    const result = await startRun.mutateAsync({ providers, triggeredBy: 'retry' });
-    if (result.ok) navigate(`/runs/${result.runId}`);
-    else setConflict({ runId: result.runId, providers: result.conflictingProviders });
+  const handleRetry = (jobIds: string[]) => {
+    retryJobs.mutate(jobIds);
   };
 
   if (runId === null || isNaN(runId)) {
@@ -51,8 +46,8 @@ export function RunDetailPage() {
         {failedJobs.length > 0 && (
           <button
             type="button"
-            onClick={() => startProviders(failedJobs.map((j) => j.provider))}
-            disabled={startRun.isPending}
+            onClick={() => handleRetry(failedJobs.map((j) => j.id))}
+            disabled={retryJobs.isPending}
             className="rounded-md bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-60"
           >
             Retry {failedJobs.length} failed
@@ -69,15 +64,6 @@ export function RunDetailPage() {
           {run.pending > 0 && <span className="text-blue-700 dark:text-blue-300">{run.pending} pending</span>}
         </div>
       </div>
-
-      {conflict && (
-        <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
-          Already running: <strong>{conflict.providers.join(', ')}</strong>.{' '}
-          <button onClick={() => navigate(`/runs/${conflict.runId}`)} className="underline hover:no-underline">
-            View run #{conflict.runId}
-          </button>
-        </div>
-      )}
 
       <div className="overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
         <table className="w-full text-sm">
@@ -130,8 +116,8 @@ export function RunDetailPage() {
                   {j.state === 'failed' && (
                     <button
                       type="button"
-                      onClick={() => startProviders([j.provider])}
-                      disabled={startRun.isPending}
+                      onClick={() => handleRetry([j.id])}
+                      disabled={retryJobs.isPending}
                       className="rounded-md bg-neutral-900 px-2 py-1 text-xs text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
                     >
                       Retry
