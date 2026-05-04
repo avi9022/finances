@@ -22,6 +22,8 @@ export type JobSummary = {
   startedAt: string | null;
   completedAt: string | null;
   errorMessage: string | null;
+  currentStep: string | null;
+  stepUpdatedAt: string | null;
 };
 
 export type RunDetail = RunSummary & { jobs: JobSummary[] };

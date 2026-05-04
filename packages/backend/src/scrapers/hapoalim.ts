@@ -5,7 +5,7 @@ import type { Scraper } from '@finances/shared';
 
 export const hapoalimScraper: Scraper = {
   name: 'Hapoalim',
-  async run() {
+  async run(onProgress) {
     const credentials = {
       userCode: requireEnv('HAPOALIM_USER_CODE'),
       password: requireEnv('HAPOALIM_PASSWORD'),
@@ -22,7 +22,9 @@ export const hapoalimScraper: Scraper = {
       timeout: 180000,
     });
 
+    await onProgress?.('logging in');
     const result = await scraper.scrape(credentials);
+    await onProgress?.('reading accounts');
 
     if (!result.success) {
       throw new Error(

@@ -12,7 +12,7 @@ const PROFILE_DIR = path.join(process.cwd(), '.playwright-profiles', 'btb');
 
 export const btbScraper: Scraper = {
   name: 'BTB',
-  async run() {
+  async run(onProgress) {
     const nationalId = requireEnv('BTB_ID');
 
     await mkdir(PROFILE_DIR, { recursive: true });
@@ -30,9 +30,11 @@ export const btbScraper: Scraper = {
     const page = context.pages()[0] ?? (await context.newPage());
 
     try {
+      await onProgress?.('opening login page');
       await page.goto(LOGIN_URL);
       await page.waitForLoadState('domcontentloaded');
 
+      await onProgress?.('filling login form');
       const idInput = page.locator('input[type="tel"]').first();
       await idInput.waitFor({ state: 'visible', timeout: 15_000 });
       await idInput.pressSequentially(nationalId, { delay: 80 });
@@ -44,6 +46,7 @@ export const btbScraper: Scraper = {
       await smsButton.click();
 
       console.log('Waiting for OTP from SMS forwarder...');
+      await onProgress?.('waiting for OTP SMS');
       const otp = await waitForOtp({
         senderPattern: /BTB|ביטיבי/i,
         bodyPattern: /\b(\d{4,8})\b/,
@@ -51,6 +54,7 @@ export const btbScraper: Scraper = {
         timeoutMs: OTP_TIMEOUT_MS,
       });
       console.log('Got OTP, filling form');
+      await onProgress?.('submitting OTP');
 
       const otpInput = page.locator('input[formcontrolname="otpCode"]');
       await otpInput.waitFor({ state: 'visible', timeout: 15_000 });
@@ -68,6 +72,7 @@ export const btbScraper: Scraper = {
       });
       console.log(`Logged in. Current URL: ${page.url()}`);
 
+      await onProgress?.('reading portfolio total');
       await page.getByText('סכום תיק כולל').first().waitFor({ state: 'visible', timeout: 30_000 });
 
       let balance: number | null = null;

@@ -22,3 +22,9 @@ CREATE TABLE IF NOT EXISTS runs (
   triggered_by TEXT NOT NULL,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS job_progress (
+  job_id     UUID PRIMARY KEY,
+  step       TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -9,7 +9,9 @@ export type ScrapeResult = {
   accounts: AccountBalance[];
 };
 
+export type ProgressReporter = (step: string) => void | Promise<void>;
+
 export type Scraper = {
   name: string;
-  run: () => Promise<ScrapeResult>;
+  run: (onProgress?: ProgressReporter) => Promise<ScrapeResult>;
 };

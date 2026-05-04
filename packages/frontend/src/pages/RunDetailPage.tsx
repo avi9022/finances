@@ -85,6 +85,7 @@ export function RunDetailPage() {
             <tr>
               <th className="px-3 py-2">Provider</th>
               <th className="px-3 py-2">State</th>
+              <th className="px-3 py-2">Step</th>
               <th className="px-3 py-2">Retries</th>
               <th className="px-3 py-2">Started</th>
               <th className="px-3 py-2">Completed</th>
@@ -97,6 +98,20 @@ export function RunDetailPage() {
               <tr key={j.id}>
                 <td className="px-3 py-2 font-medium">{j.provider}</td>
                 <td className="px-3 py-2"><StatusBadge state={j.state} /></td>
+                <td className="px-3 py-2">
+                  {j.currentStep ? (
+                    <div>
+                      <div>{j.currentStep}</div>
+                      {j.stepUpdatedAt && (
+                        <div className="text-xs text-neutral-500">
+                          {formatRelativeAgo(j.stepUpdatedAt)}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-neutral-400">—</span>
+                  )}
+                </td>
                 <td className="px-3 py-2">{j.retryCount}</td>
                 <td className="px-3 py-2 text-xs text-neutral-500">
                   {j.startedAt ? formatRelativeAgo(j.startedAt) : '—'}

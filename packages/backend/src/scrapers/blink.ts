@@ -18,7 +18,7 @@ const PER_ATTEMPT_TIMEOUT_MS = 30_000;
 
 export const blinkScraper: Scraper = {
   name: 'Blink',
-  async run() {
+  async run(onProgress) {
     const triggerUrl = requireEnv('BLINK_TRIGGER_URL');
 
     const startedAt = new Date();
@@ -27,11 +27,13 @@ export const blinkScraper: Scraper = {
 
     while (Date.now() < deadline) {
       attempts++;
+      await onProgress?.(`triggering phone macro (attempt ${attempts})`);
       const triggerRes = await fetch(triggerUrl, { method: 'POST' });
       if (!triggerRes.ok) {
         throw new Error(`MacroDroid trigger failed: HTTP ${triggerRes.status}`);
       }
       console.log(`Triggered Blink macro (attempt ${attempts}); waiting for balance...`);
+      await onProgress?.('waiting for phone to send balance');
 
       try {
         const usdRaw = await waitForOtp({
@@ -41,6 +43,7 @@ export const blinkScraper: Scraper = {
           timeoutMs: PER_ATTEMPT_TIMEOUT_MS,
         });
 
+        await onProgress?.('converting USD to ILS');
         const usdToIls = await getUsdToIlsRate();
         const ils = parseFloat(usdRaw) * usdToIls;
 

@@ -5,7 +5,7 @@ import type { Scraper } from '@finances/shared';
 
 export const leumiScraper: Scraper = {
   name: 'Leumi',
-  async run() {
+  async run(onProgress) {
     const credentials = {
       username: requireEnv('LEUMI_USERNAME'),
       password: requireEnv('LEUMI_PASSWORD'),
@@ -21,7 +21,9 @@ export const leumiScraper: Scraper = {
       showBrowser: shouldShowBrowser('Leumi'),
     });
 
+    await onProgress?.('logging in');
     const result = await scraper.scrape(credentials);
+    await onProgress?.('reading accounts');
 
     if (!result.success) {
       throw new Error(

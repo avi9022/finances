@@ -14,7 +14,7 @@ const PHONE_PREFIXES = ['050', '051', '052', '053', '054', '055', '057', '058'];
 
 export const meitavScraper: Scraper = {
   name: 'Meitav',
-  async run() {
+  async run(onProgress) {
     const nationalId = requireEnv('MEITAV_ID');
 
     let phone = requireEnv('MEITAV_PHONE').replace(/\D/g, '');
@@ -40,9 +40,11 @@ export const meitavScraper: Scraper = {
     const page = context.pages()[0] ?? (await context.newPage());
 
     try {
+      await onProgress?.('opening login page');
       await page.goto(LOGIN_URL);
       await page.waitForLoadState('domcontentloaded');
 
+      await onProgress?.('filling login form');
       const idInput = page.getByPlaceholder('*מספר תעודת זהות');
       await idInput.waitFor({ state: 'visible', timeout: 15_000 });
       await idInput.pressSequentially(nationalId, { delay: 80 });
@@ -59,6 +61,7 @@ export const meitavScraper: Scraper = {
       await submitButton.click();
 
       console.log('Waiting for OTP from SMS forwarder...');
+      await onProgress?.('waiting for OTP SMS');
       const otp = await waitForOtp({
         senderPattern: /Meitav|מיטב/i,
         bodyPattern: /\b(\d{4,8})\b/,
@@ -66,6 +69,7 @@ export const meitavScraper: Scraper = {
         timeoutMs: OTP_TIMEOUT_MS,
       });
       console.log('Got OTP, filling form');
+      await onProgress?.('submitting OTP');
 
       const otpInput = page.locator('input#codeDigitsInput');
       await otpInput.waitFor({ state: 'visible', timeout: 15_000 });
@@ -78,6 +82,7 @@ export const meitavScraper: Scraper = {
         timeout: 30_000,
       });
 
+      await onProgress?.('reading balance');
       const totalItem = page.locator('.mainInfoItem.totalItem');
       await totalItem.waitFor({ state: 'visible', timeout: 30_000 });
       const balanceInput = totalItem.locator('input').first();

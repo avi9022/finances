@@ -26,7 +26,7 @@ async function findFrameWith(context: BrowserContext, selector: string): Promise
 
 export const menoraScraper: Scraper = {
   name: 'Menora',
-  async run() {
+  async run(onProgress) {
     const nationalId = requireEnv('MENORA_ID');
     const phone = requireEnv('MENORA_PHONE');
 
@@ -45,9 +45,11 @@ export const menoraScraper: Scraper = {
     const page = context.pages()[0] ?? (await context.newPage());
 
     try {
+      await onProgress?.('opening login page');
       await page.goto(LOGIN_URL);
       await page.waitForLoadState('domcontentloaded');
 
+      await onProgress?.('filling login form');
       const loginFrame = await findFrameWith(context, 'input');
 
       const idInput = loginFrame.locator('input').first();
@@ -66,6 +68,7 @@ export const menoraScraper: Scraper = {
       await submitButton.click();
 
       console.log('Waiting for OTP from SMS forwarder...');
+      await onProgress?.('waiting for OTP SMS');
       const otp = await waitForOtp({
         senderPattern: /Menora|מנורה/i,
         bodyPattern: /\b(\d{4,8})\b/,
@@ -73,6 +76,7 @@ export const menoraScraper: Scraper = {
         timeoutMs: OTP_TIMEOUT_MS,
       });
       console.log('Got OTP, filling form');
+      await onProgress?.('submitting OTP');
 
       const otpFrame = await findFrameWith(context, 'input#otp-input-1');
       const firstOtp = otpFrame.locator('input#otp-input-1');
@@ -90,6 +94,7 @@ export const menoraScraper: Scraper = {
         timeout: 30_000,
       });
 
+      await onProgress?.('reading balance');
       await page.locator('[data-mnr-bo="-title-text"]').first().waitFor({ state: 'visible', timeout: 30_000 });
 
       const balance = await page.evaluate((): number | null => {

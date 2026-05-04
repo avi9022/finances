@@ -35,6 +35,9 @@ export async function scheduleCleanup(boss: PgBoss): Promise<void> {
   await boss.work(CLEANUP_QUEUE, async () => {
     const pool = getPool();
     await pool.query(`DELETE FROM runs WHERE created_at < NOW() - INTERVAL '40 days'`);
+    await pool.query(
+      `DELETE FROM job_progress WHERE NOT EXISTS (SELECT 1 FROM pgboss.job j WHERE j.id = job_progress.job_id)`,
+    );
     return { deleted: true };
   });
 }

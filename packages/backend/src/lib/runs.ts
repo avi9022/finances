@@ -107,11 +107,15 @@ export async function getRun(id: number): Promise<RunDetail | null> {
     completed_on: Date | null;
     output: { message?: string } | null;
     data: { provider: string };
+    step: string | null;
+    step_updated_at: Date | null;
   }>(
-    `SELECT id::text, state, retry_count, started_on, completed_on, output, data
-     FROM pgboss.job
-     WHERE name = $1 AND (data->>'runId')::bigint = $2
-     ORDER BY data->>'provider'`,
+    `SELECT j.id::text, j.state, j.retry_count, j.started_on, j.completed_on,
+            j.output, j.data, p.step, p.updated_at AS step_updated_at
+     FROM pgboss.job j
+     LEFT JOIN job_progress p ON p.job_id = j.id
+     WHERE j.name = $1 AND (j.data->>'runId')::bigint = $2
+     ORDER BY j.data->>'provider'`,
     [QUEUE_NAME, id],
   );
 
@@ -123,6 +127,8 @@ export async function getRun(id: number): Promise<RunDetail | null> {
     startedAt: row.started_on?.toISOString() ?? null,
     completedAt: row.completed_on?.toISOString() ?? null,
     errorMessage: row.output?.message ?? null,
+    currentStep: row.step,
+    stepUpdatedAt: row.step_updated_at?.toISOString() ?? null,
   }));
 
   return { ...summary, jobs };
