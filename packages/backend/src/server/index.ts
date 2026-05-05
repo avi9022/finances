@@ -4,13 +4,26 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { queryLatestBalances } from '../lib/balances.js';
 import { getPool } from '../lib/db.js';
+import { Logger, rootLogger } from '../lib/logger.js';
 import { startBoss, stopBoss } from '../lib/queue.js';
 import { registerWorker, scheduleCleanup } from '../worker.js';
 import { jobsRouter } from './jobs.js';
+import { logsRouter } from './logs.js';
 import { runsRouter } from './runs.js';
 import { parseSmsRequest } from './schema.js';
 
 const app = new Hono();
+
+const httpLog = new Logger({ source: 'http' });
+app.use('*', async (c, next) => {
+  const start = Date.now();
+  await next();
+  const ms = Date.now() - start;
+  const path = c.req.path;
+  if (path.startsWith('/api/logs') && c.req.method === 'GET') return;
+  await httpLog.info(`${c.req.method} ${path} → ${c.res.status}`, { ms });
+});
+void rootLogger;
 
 app.post('/sms', async (c) => {
   let raw: unknown;
@@ -51,6 +64,7 @@ app.get('/api/balances', async (c) => {
 
 app.route('/api/runs', runsRouter);
 app.route('/api/jobs', jobsRouter);
+app.route('/api/logs', logsRouter);
 
 app.post('/blink-balance', async (c) => {
   let raw: unknown;

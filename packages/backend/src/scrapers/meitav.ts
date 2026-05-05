@@ -14,7 +14,9 @@ const PHONE_PREFIXES = ['050', '051', '052', '053', '054', '055', '057', '058'];
 
 export const meitavScraper: Scraper = {
   name: 'Meitav',
-  async run(onProgress) {
+  async run(ctx) {
+    const onProgress = ctx?.onProgress;
+    const log = ctx?.log;
     const nationalId = requireEnv('MEITAV_ID');
 
     let phone = requireEnv('MEITAV_PHONE').replace(/\D/g, '');
@@ -60,7 +62,7 @@ export const meitavScraper: Scraper = {
       const otpStartedAt = new Date();
       await submitButton.click();
 
-      console.log('Waiting for OTP from SMS forwarder...');
+      await log?.info('waiting for OTP from SMS forwarder');
       await onProgress?.('waiting for OTP SMS');
       const otp = await waitForOtp({
         senderPattern: /Meitav|מיטב/i,
@@ -68,7 +70,7 @@ export const meitavScraper: Scraper = {
         since: otpStartedAt,
         timeoutMs: OTP_TIMEOUT_MS,
       });
-      console.log('Got OTP, filling form');
+      await log?.info('got OTP, submitting');
       await onProgress?.('submitting OTP');
 
       const otpInput = page.locator('input#codeDigitsInput');

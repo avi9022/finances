@@ -100,7 +100,10 @@ async function getPricesIls(): Promise<{ bitcoin: number; ethereum: number; teth
 
 export const exodusScraper: Scraper = {
   name: 'Exodus',
-  async run(onProgress) {
+  async run(ctx) {
+    const onProgress = ctx?.onProgress;
+    const log = ctx?.log;
+    void log;
     const btcAddress = requireEnv('EXODUS_BTC_ADDRESS');
     const ethAddress = requireEnv('EXODUS_ETH_ADDRESS');
     const solAddress = requireEnv('EXODUS_SOL_ADDRESS');

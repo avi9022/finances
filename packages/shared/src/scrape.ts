@@ -11,7 +11,19 @@ export type ScrapeResult = {
 
 export type ProgressReporter = (step: string) => void | Promise<void>;
 
+export type ScraperLogger = {
+  debug: (message: string, data?: object) => void | Promise<void>;
+  info: (message: string, data?: object) => void | Promise<void>;
+  warn: (message: string, data?: object) => void | Promise<void>;
+  error: (message: string, data?: object) => void | Promise<void>;
+};
+
+export type ScraperContext = {
+  onProgress?: ProgressReporter;
+  log?: ScraperLogger;
+};
+
 export type Scraper = {
   name: string;
-  run: (onProgress?: ProgressReporter) => Promise<ScrapeResult>;
+  run: (ctx?: ScraperContext) => Promise<ScrapeResult>;
 };

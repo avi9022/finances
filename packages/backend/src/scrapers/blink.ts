@@ -18,7 +18,9 @@ const PER_ATTEMPT_TIMEOUT_MS = 30_000;
 
 export const blinkScraper: Scraper = {
   name: 'Blink',
-  async run(onProgress) {
+  async run(ctx) {
+    const onProgress = ctx?.onProgress;
+    const log = ctx?.log;
     const triggerUrl = requireEnv('BLINK_TRIGGER_URL');
 
     const startedAt = new Date();
@@ -32,7 +34,7 @@ export const blinkScraper: Scraper = {
       if (!triggerRes.ok) {
         throw new Error(`MacroDroid trigger failed: HTTP ${triggerRes.status}`);
       }
-      console.log(`Triggered Blink macro (attempt ${attempts}); waiting for balance...`);
+      await log?.info(`triggered Blink macro`, { attempt: attempts });
       await onProgress?.('waiting for phone to send balance');
 
       try {
@@ -53,7 +55,7 @@ export const blinkScraper: Scraper = {
         };
       } catch (e) {
         if (!(e instanceof OtpTimeoutError)) throw e;
-        console.log('No balance yet — phone likely locked. Re-triggering...');
+        await log?.warn('no balance yet — phone likely locked, re-triggering');
       }
     }
 

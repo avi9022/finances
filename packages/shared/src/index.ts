@@ -1,4 +1,11 @@
-export type { AccountBalance, ScrapeResult, Scraper, ProgressReporter } from './scrape.js';
+export type {
+  AccountBalance,
+  ScrapeResult,
+  Scraper,
+  ProgressReporter,
+  ScraperContext,
+  ScraperLogger,
+} from './scrape.js';
 export type { ProviderSummary, BalancesResponse } from './balances.js';
 export type {
   RunStatus,
@@ -7,4 +14,6 @@ export type {
   RunSummary,
   JobSummary,
   RunDetail,
+  LogLevel,
+  LogEntry,
 } from './runs.js';

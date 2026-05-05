@@ -28,3 +28,17 @@ CREATE TABLE IF NOT EXISTS job_progress (
   step       TEXT NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS logs (
+  id        BIGSERIAL PRIMARY KEY,
+  ts        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  level     TEXT NOT NULL,
+  message   TEXT NOT NULL,
+  run_id    BIGINT,
+  job_id    UUID,
+  source    TEXT,
+  data      JSONB
+);
+CREATE INDEX IF NOT EXISTS idx_logs_ts ON logs (ts DESC);
+CREATE INDEX IF NOT EXISTS idx_logs_run ON logs (run_id, ts DESC) WHERE run_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_logs_job ON logs (job_id, ts DESC) WHERE job_id IS NOT NULL;

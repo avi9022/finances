@@ -5,7 +5,10 @@ import type { Scraper } from '@finances/shared';
 
 export const hapoalimScraper: Scraper = {
   name: 'Hapoalim',
-  async run(onProgress) {
+  async run(ctx) {
+    const onProgress = ctx?.onProgress;
+    const log = ctx?.log;
+    void log;
     const credentials = {
       userCode: requireEnv('HAPOALIM_USER_CODE'),
       password: requireEnv('HAPOALIM_PASSWORD'),

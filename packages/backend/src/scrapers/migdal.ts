@@ -22,7 +22,9 @@ async function findFrameWith(page: Page, selector: string): Promise<Frame> {
 
 export const migdalScraper: Scraper = {
   name: 'Migdal',
-  async run(onProgress) {
+  async run(ctx) {
+    const onProgress = ctx?.onProgress;
+    const log = ctx?.log;
     const nationalId = requireEnv('MIGDAL_ID');
     const browser = await chromium.launch({ headless: !shouldShowBrowser('Migdal') });
     const page = await browser.newPage();
@@ -52,7 +54,7 @@ export const migdalScraper: Scraper = {
       const otpStartedAt = new Date();
       await loginFrame.locator('button', { hasText: 'המשך' }).click();
 
-      console.log('Waiting for OTP from SMS forwarder...');
+      await log?.info('waiting for OTP from SMS forwarder');
       await onProgress?.('waiting for OTP SMS');
       const otp = await waitForOtp({
         senderPattern: /Migdal/i,
@@ -60,7 +62,7 @@ export const migdalScraper: Scraper = {
         since: otpStartedAt,
         timeoutMs: OTP_TIMEOUT_MS,
       });
-      console.log('Got OTP, filling form');
+      await log?.info('got OTP, submitting');
       await onProgress?.('submitting OTP');
 
       const otpFrame = await findFrameWith(page, 'input#otp');

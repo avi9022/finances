@@ -27,3 +27,16 @@ export type JobSummary = {
 };
 
 export type RunDetail = RunSummary & { jobs: JobSummary[] };
+
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+export type LogEntry = {
+  id: string;
+  ts: string;
+  level: LogLevel;
+  message: string;
+  runId: number | null;
+  jobId: string | null;
+  source: string | null;
+  data: object | null;
+};

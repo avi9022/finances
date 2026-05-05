@@ -5,7 +5,10 @@ import type { Scraper } from '@finances/shared';
 
 export const leumiScraper: Scraper = {
   name: 'Leumi',
-  async run(onProgress) {
+  async run(ctx) {
+    const onProgress = ctx?.onProgress;
+    const log = ctx?.log;
+    void log;
     const credentials = {
       username: requireEnv('LEUMI_USERNAME'),
       password: requireEnv('LEUMI_PASSWORD'),

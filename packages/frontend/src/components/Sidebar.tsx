@@ -17,6 +17,7 @@ export function Sidebar() {
       <nav className="flex flex-1 flex-col gap-1">
         <NavLink to="/" end className={linkClass}>Balances</NavLink>
         <NavLink to="/runs" className={linkClass}>Runs</NavLink>
+        <NavLink to="/logs" className={linkClass}>Logs</NavLink>
       </nav>
       <div className="mt-auto flex items-center justify-between border-t border-neutral-200 pt-3 dark:border-neutral-800">
         <span className="text-xs text-neutral-500">Theme</span>

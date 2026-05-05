@@ -42,6 +42,12 @@ export function RunDetailPage() {
           <h1 className="text-xl font-semibold">Run #{run.id}</h1>
           <StatusBadge state={run.status} />
           <span className="text-xs text-neutral-500">{run.triggeredBy}</span>
+          <button
+            onClick={() => navigate(`/logs?runId=${run.id}`)}
+            className="text-sm text-blue-700 hover:underline dark:text-blue-300"
+          >
+            View logs
+          </button>
         </div>
         {failedJobs.length > 0 && (
           <button
@@ -112,7 +118,14 @@ export function RunDetailPage() {
                     </span>
                   ) : '—'}
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="space-x-2 px-3 py-2 text-right">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/logs?jobId=${j.id}`)}
+                    className="text-xs text-blue-700 hover:underline dark:text-blue-300"
+                  >
+                    Logs
+                  </button>
                   {j.state === 'failed' && (
                     <button
                       type="button"
