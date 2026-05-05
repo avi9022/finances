@@ -122,9 +122,9 @@ export const exodusScraper: Scraper = {
     return {
       source: 'Exodus',
       accounts: [
-        { accountNumber: `BTC (${btc.toFixed(6)})`, balance: btc * prices.bitcoin, currency: 'ILS' },
-        { accountNumber: `ETH (${eth.toFixed(4)})`, balance: eth * prices.ethereum, currency: 'ILS' },
-        { accountNumber: `USDT (${usdtTotal.toFixed(2)})`, balance: usdtTotal * prices.tether, currency: 'ILS' },
+        { accountNumber: 'BTC', balance: btc * prices.bitcoin, currency: 'ILS' },
+        { accountNumber: 'ETH', balance: eth * prices.ethereum, currency: 'ILS' },
+        { accountNumber: 'USDT', balance: usdtTotal * prices.tether, currency: 'ILS' },
       ],
     };
   },

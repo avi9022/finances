@@ -53,7 +53,7 @@ export const blinkScraper: Scraper = {
 
         return {
           source: 'Blink',
-          accounts: [{ accountNumber: `USD (${usdRaw})`, balance: ils, currency: 'ILS' }],
+          accounts: [{ accountNumber: 'USD', balance: ils, currency: 'ILS' }],
         };
       } catch (e) {
         if (!(e instanceof OtpTimeoutError)) throw e;
