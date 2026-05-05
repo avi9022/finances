@@ -123,13 +123,6 @@ export function RunDetailPage() {
                   ) : '—'}
                 </td>
                 <td className="space-x-2 px-3 py-2 text-right">
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/logs?jobId=${j.id}`)}
-                    className="text-xs text-blue-700 hover:underline dark:text-blue-300"
-                  >
-                    Logs
-                  </button>
                   {(j.state === 'created' || j.state === 'active' || j.state === 'retry') && (
                     <button
                       type="button"
@@ -140,6 +133,13 @@ export function RunDetailPage() {
                       Cancel
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/logs?jobId=${j.id}`)}
+                    className="text-xs text-blue-700 hover:underline dark:text-blue-300"
+                  >
+                    Logs
+                  </button>
                   {j.state === 'failed' && (
                     <button
                       type="button"
