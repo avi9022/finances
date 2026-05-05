@@ -29,6 +29,7 @@ export const menoraScraper: Scraper = {
   async run(ctx) {
     const onProgress = ctx?.onProgress;
     const log = ctx?.log;
+    const signal = ctx?.signal;
     const nationalId = requireEnv('MENORA_ID');
     const phone = requireEnv('MENORA_PHONE');
 
@@ -76,6 +77,7 @@ export const menoraScraper: Scraper = {
         bodyPattern: /\b(\d{4,8})\b/,
         since: otpStartedAt,
         timeoutMs: OTP_TIMEOUT_MS,
+        signal,
       });
       await log?.info('got OTP, submitting');
       await onProgress?.('submitting OTP');

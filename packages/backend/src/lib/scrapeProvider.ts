@@ -30,6 +30,7 @@ export async function scrapeProviderHandler(
         await log.info(`step: ${step}`);
       },
       log,
+      signal: job.signal,
     });
     await reportProgress(job.id, 'saving balances');
     await log.info('saving balances', { accountCount: result.accounts.length });

@@ -21,6 +21,7 @@ export const blinkScraper: Scraper = {
   async run(ctx) {
     const onProgress = ctx?.onProgress;
     const log = ctx?.log;
+    const signal = ctx?.signal;
     const triggerUrl = requireEnv('BLINK_TRIGGER_URL');
 
     const startedAt = new Date();
@@ -43,6 +44,7 @@ export const blinkScraper: Scraper = {
           bodyPattern: /^(\d+(?:\.\d+)?)$/,
           since: startedAt,
           timeoutMs: PER_ATTEMPT_TIMEOUT_MS,
+          signal,
         });
 
         await onProgress?.('converting USD to ILS');

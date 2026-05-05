@@ -21,6 +21,7 @@ export type ScraperLogger = {
 export type ScraperContext = {
   onProgress?: ProgressReporter;
   log?: ScraperLogger;
+  signal?: AbortSignal;
 };
 
 export type Scraper = {

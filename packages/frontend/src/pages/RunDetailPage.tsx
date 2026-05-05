@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router';
 import { StatusBadge } from '../components/StatusBadge.js';
-import { useRetryJobs, useRun } from '../hooks/useRuns.js';
+import { useCancelJobs, useRetryJobs, useRun } from '../hooks/useRuns.js';
 import { formatRelativeAgo } from '../lib/format.js';
 
 export function RunDetailPage() {
@@ -9,9 +9,13 @@ export function RunDetailPage() {
   const navigate = useNavigate();
   const { data: run, isLoading, isError, error } = useRun(runId);
   const retryJobs = useRetryJobs();
+  const cancelJobs = useCancelJobs();
 
   const handleRetry = (jobIds: string[]) => {
     retryJobs.mutate(jobIds);
+  };
+  const handleCancel = (jobIds: string[]) => {
+    cancelJobs.mutate(jobIds);
   };
 
   if (runId === null || isNaN(runId)) {
@@ -126,6 +130,16 @@ export function RunDetailPage() {
                   >
                     Logs
                   </button>
+                  {(j.state === 'created' || j.state === 'active' || j.state === 'retry') && (
+                    <button
+                      type="button"
+                      onClick={() => handleCancel([j.id])}
+                      disabled={cancelJobs.isPending}
+                      className="rounded-md bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-500 disabled:opacity-60"
+                    >
+                      Cancel
+                    </button>
+                  )}
                   {j.state === 'failed' && (
                     <button
                       type="button"

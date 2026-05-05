@@ -13,12 +13,20 @@ export type WaitForOtpOptions = {
   since: Date;
   timeoutMs?: number;
   pollIntervalMs?: number;
+  signal?: AbortSignal;
 };
 
 export class OtpTimeoutError extends Error {
   constructor(senderPattern: RegExp, timeoutMs: number) {
     super(`No SMS matching ${senderPattern} within ${timeoutMs}ms`);
     this.name = 'OtpTimeoutError';
+  }
+}
+
+export class CancelledError extends Error {
+  constructor() {
+    super('cancelled');
+    this.name = 'CancelledError';
   }
 }
 
@@ -29,6 +37,7 @@ export async function waitForOtp(opts: WaitForOtpOptions): Promise<string> {
   const pool = getPool();
 
   while (Date.now() < deadline) {
+    if (opts.signal?.aborted) throw new CancelledError();
     const result = await pool.query<{ sender: string; body: string }>(
       `SELECT sender, body FROM sms_messages
        WHERE created_at > $1
@@ -40,7 +49,12 @@ export async function waitForOtp(opts: WaitForOtpOptions): Promise<string> {
       const otp = extractOtp(row.body, opts.bodyPattern);
       if (otp !== null) return otp;
     }
-    await sleep(pollIntervalMs);
+    try {
+      await sleep(pollIntervalMs, undefined, { signal: opts.signal });
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') throw new CancelledError();
+      throw e;
+    }
   }
 
   throw new OtpTimeoutError(opts.senderPattern, timeoutMs);

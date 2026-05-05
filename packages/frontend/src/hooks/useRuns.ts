@@ -55,6 +55,19 @@ export function useRetryJobs() {
   });
 }
 
+export function useCancelJobs() {
+  const qc = useQueryClient();
+  return useMutation<void, Error, string[]>({
+    mutationFn: async (jobIds) => {
+      await api.post('/jobs/cancel', { jobIds });
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['runs'] });
+      qc.invalidateQueries({ queryKey: ['run'] });
+    },
+  });
+}
+
 export function useStartRun() {
   const qc = useQueryClient();
   return useMutation<StartRunResult, Error, StartRunInput>({

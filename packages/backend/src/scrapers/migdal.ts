@@ -25,6 +25,7 @@ export const migdalScraper: Scraper = {
   async run(ctx) {
     const onProgress = ctx?.onProgress;
     const log = ctx?.log;
+    const signal = ctx?.signal;
     const nationalId = requireEnv('MIGDAL_ID');
     const browser = await chromium.launch({ headless: !shouldShowBrowser('Migdal') });
     const page = await browser.newPage();
@@ -61,6 +62,7 @@ export const migdalScraper: Scraper = {
         bodyPattern: /\b(\d{4,8})\b/,
         since: otpStartedAt,
         timeoutMs: OTP_TIMEOUT_MS,
+        signal,
       });
       await log?.info('got OTP, submitting');
       await onProgress?.('submitting OTP');

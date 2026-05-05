@@ -17,6 +17,7 @@ export const meitavScraper: Scraper = {
   async run(ctx) {
     const onProgress = ctx?.onProgress;
     const log = ctx?.log;
+    const signal = ctx?.signal;
     const nationalId = requireEnv('MEITAV_ID');
 
     let phone = requireEnv('MEITAV_PHONE').replace(/\D/g, '');
@@ -69,6 +70,7 @@ export const meitavScraper: Scraper = {
         bodyPattern: /\b(\d{4,8})\b/,
         since: otpStartedAt,
         timeoutMs: OTP_TIMEOUT_MS,
+        signal,
       });
       await log?.info('got OTP, submitting');
       await onProgress?.('submitting OTP');
