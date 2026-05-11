@@ -8,6 +8,8 @@
     "dev": "tsx watch src/server/index.ts",
     "server": "tsx src/server/index.ts",
     "scrape": "tsx src/cli.ts",
+    "import-history": "tsx src/cli-import-history.ts",
+    "import-transfers": "tsx src/cli-import-transfers.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -2,11 +2,16 @@ import '../env.js';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
-import { queryLatestBalances } from '../lib/balances.js';
+import {
+  queryLatestBalances,
+  queryMonthlyHistory,
+  queryProviderHistory,
+  queryProviderTransfers,
+} from '../lib/balances.js';
 import { getPool } from '../lib/db.js';
 import { Logger, rootLogger } from '../lib/logger.js';
 import { startBoss, stopBoss } from '../lib/queue.js';
-import { registerWorker, scheduleCleanup } from '../worker.js';
+import { registerWorker, scheduleCleanup, scheduleDailyScrape } from '../worker.js';
 import { jobsRouter } from './jobs.js';
 import { logsRouter } from './logs.js';
 import { runsRouter } from './runs.js';
@@ -59,6 +64,23 @@ app.get('/health', (c) => c.json({ ok: true }));
 
 app.get('/api/balances', async (c) => {
   const result = await queryLatestBalances();
+  return c.json(result);
+});
+
+app.get('/api/providers/:source/history', async (c) => {
+  const source = decodeURIComponent(c.req.param('source'));
+  const result = await queryProviderHistory(source);
+  return c.json(result);
+});
+
+app.get('/api/providers/:source/transfers', async (c) => {
+  const source = decodeURIComponent(c.req.param('source'));
+  const result = await queryProviderTransfers(source);
+  return c.json(result);
+});
+
+app.get('/api/history/monthly', async (c) => {
+  const result = await queryMonthlyHistory();
   return c.json(result);
 });
 
@@ -135,6 +157,7 @@ app.use(
 const boss = await startBoss();
 await registerWorker(boss);
 await scheduleCleanup(boss);
+await scheduleDailyScrape(boss);
 
 const port = Number(process.env.PORT ?? 8080);
 const server = serve({ fetch: app.fetch, port, hostname: '0.0.0.0' }, (info) => {

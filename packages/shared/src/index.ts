@@ -6,7 +6,17 @@ export type {
   ScraperContext,
   ScraperLogger,
 } from './scrape.js';
-export type { ProviderSummary, BalancesResponse } from './balances.js';
+export type {
+  ProviderSummary,
+  BalancesResponse,
+  ProviderHistoryPoint,
+  ProviderHistoryResponse,
+  InvestmentTransfer,
+  ProviderTransfersResponse,
+  MonthlyPoint,
+  MonthlyHistorySeries,
+  MonthlyHistoryResponse,
+} from './balances.js';
 export type {
   RunStatus,
   JobState,

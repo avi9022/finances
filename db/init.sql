@@ -17,6 +17,17 @@ CREATE TABLE balances (
 
 CREATE INDEX idx_balances_source_scraped ON balances (source, scraped_at DESC);
 
+CREATE TABLE investment_transfers (
+  id              BIGSERIAL PRIMARY KEY,
+  source          TEXT NOT NULL,
+  account_number  TEXT NOT NULL,
+  amount          NUMERIC(14, 2) NOT NULL,
+  currency        TEXT NOT NULL DEFAULT 'ILS',
+  occurred_at     DATE NOT NULL,
+  note            TEXT
+);
+CREATE INDEX idx_transfers_source_date ON investment_transfers (source, occurred_at);
+
 CREATE TABLE IF NOT EXISTS runs (
   id           BIGSERIAL PRIMARY KEY,
   triggered_by TEXT NOT NULL,

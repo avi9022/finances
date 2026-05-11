@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { OverviewChart } from '../components/OverviewChart.js';
 import { ProviderGrid } from '../components/ProviderGrid.js';
 import { SkeletonGrid } from '../components/Skeleton.js';
 import { StaleBanner } from '../components/StaleBanner.js';
@@ -48,7 +49,12 @@ export function BalancesPage() {
               No balances yet. Go to <strong>Runs</strong> and start a new run.
             </div>
           ) : (
-            data && <ProviderGrid providers={data.providers} />
+            data && (
+              <>
+                <OverviewChart />
+                <ProviderGrid providers={data.providers} />
+              </>
+            )
           )}
         </>
       )}

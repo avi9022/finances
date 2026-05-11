@@ -1,9 +1,13 @@
 import type { ProviderSummary } from '@finances/shared';
+import { Link } from 'react-router';
 import { formatIls, formatRelativeAgo } from '../lib/format.js';
 
 export function ProviderCard({ provider }: { provider: ProviderSummary }) {
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-4 transition hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700">
+    <Link
+      to={`/providers/${encodeURIComponent(provider.source)}`}
+      className="block rounded-lg border border-neutral-200 bg-white p-4 transition hover:border-neutral-400 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
+    >
       <div className="flex items-start justify-between">
         <div className="text-sm text-neutral-600 dark:text-neutral-400">{provider.source}</div>
         {provider.accountCount > 1 && (
@@ -18,6 +22,6 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
       <div className="mt-2 text-xs text-neutral-500">
         {formatRelativeAgo(provider.scrapedAt)}
       </div>
-    </div>
+    </Link>
   );
 }

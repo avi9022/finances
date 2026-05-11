@@ -1,9 +1,14 @@
 import type { PgBoss } from 'pg-boss';
 import { getPool } from './lib/db.js';
-import { QUEUE_NAME } from './lib/runs.js';
+import { Logger } from './lib/logger.js';
+import { createRun, QUEUE_NAME } from './lib/runs.js';
+import { allScrapers } from './lib/runScrapers.js';
 import { scrapeProviderHandler } from './lib/scrapeProvider.js';
 
 const CLEANUP_QUEUE = 'cleanup-old-runs';
+const DAILY_SCRAPE_QUEUE = 'daily-scrape';
+
+const scheduleLog = new Logger({ source: 'schedule' });
 
 export async function registerWorker(boss: PgBoss): Promise<void> {
   try {
@@ -40,4 +45,23 @@ export async function scheduleCleanup(boss: PgBoss): Promise<void> {
     );
     return { deleted: true };
   });
+}
+
+export async function scheduleDailyScrape(boss: PgBoss): Promise<void> {
+  const cron = process.env.DAILY_SCRAPE_CRON ?? '0 7 * * *';
+  const tz = process.env.DAILY_SCRAPE_TZ ?? 'Asia/Jerusalem';
+
+  try {
+    await boss.createQueue(DAILY_SCRAPE_QUEUE);
+  } catch (e) {
+    if (!String(e).includes('already exists')) throw e;
+  }
+  await boss.schedule(DAILY_SCRAPE_QUEUE, cron, undefined, { tz });
+  await boss.work(DAILY_SCRAPE_QUEUE, async () => {
+    const providers = allScrapers.map((s) => s.name);
+    const runId = await createRun({ providers, triggeredBy: 'cron' });
+    await scheduleLog.info(`triggered daily scrape run #${runId}`, { providers });
+    return { runId, providers };
+  });
+  await scheduleLog.info(`daily scrape scheduled`, { cron, tz });
 }

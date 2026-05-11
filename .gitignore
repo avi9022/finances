@@ -7,3 +7,4 @@ dist/
 .superpowers/
 packages/frontend/dist/
 *.tsbuildinfo
+docs/
